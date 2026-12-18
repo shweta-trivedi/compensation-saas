@@ -10,8 +10,29 @@ export type User = {
     [key: string]: unknown;
 };
 
+export type Tenant = {
+    name: string;
+    slug: string;
+};
+
 export type Auth = {
     user: User;
+    tenant: Tenant | null;
+    role: string | null;
+    permissions: string[];
+    isSuperAdmin: boolean;
+};
+
+export type CountryOption = {
+    code: string;
+    name: string;
+    currency: string;
+    timezone: string;
+};
+
+export type RoleOption = {
+    value: string;
+    label: string;
 };
 
 export type Passkey = {

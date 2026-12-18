@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Tenancy\Authorization\Roles;
+use App\Domain\Tenancy\TenantContext;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,11 +38,22 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $tenant = app(TenantContext::class)->get();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'tenant' => $tenant ? ['name' => $tenant->name, 'slug' => $tenant->slug] : null,
+                'role' => $user instanceof User && $tenant
+                    ? (Roles::labels()[$user->getRoleNames()->first() ?? ''] ?? null)
+                    : null,
+                'permissions' => $user instanceof User && $tenant
+                    ? $user->getAllPermissions()->pluck('name')->values()
+                    : [],
+                'isSuperAdmin' => $user instanceof User && $user->is_super_admin,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

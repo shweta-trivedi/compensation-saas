@@ -51,21 +51,21 @@ integrations later won't require a rewrite.
 
 ## Phase 0 — Foundation (Weeks 1–2)
 
-| ID   | Task                                                                                                                                | Est. h | Status            |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------- |
-| F-01 | Install Laravel 13 Vue starter kit (Inertia, TS, Tailwind)                                                                          | 2      | ✅ Done           |
-| F-02 | Auth flow: login, register, logout, forgot/reset password, email verification, 2FA                                                  | 2      | ✅ Done (Fortify) |
-| F-03 | PostgreSQL 17 local setup, `.env` → `pgsql`, run migrations                                                                         | 2      | ✅ Done           |
-| F-04 | Git repo, `.gitignore`, branch strategy, GitHub remote, CI (Pint + PHPStan + Pest)                                                  | 4      | ☐                 |
-| F-05 | Install Redis (or Memurai on Windows) + Horizon; queue/cache on Redis                                                               | 4      | ☐                 |
-| F-06 | Module folder structure: `app/Domain/{Tenancy,Employees,Imports,Compensation,Promotion,AI,Integrations,Billing}`                    | 4      | ☐                 |
-| F-07 | **Tenancy:** `tenants` table, `tenant_id` + `BelongsToTenant` trait + global scope, current-tenant resolver middleware              | 16     | ☐                 |
-| F-08 | Registration creates tenant (company) + first Org Admin user; invite users by email                                                 | 8      | ☐                 |
-| F-09 | Roles & permissions (Super Admin, Org Admin, HR Admin, Comp Manager, Dept Manager, Finance Approver, Exec Viewer) with spatie teams | 12     | ☐                 |
-| F-10 | Enforce 2FA for admin roles; session timeout; password policy                                                                       | 4      | ☐                 |
-| F-11 | Audit log on all sensitive models (salary, approvals, role changes)                                                                 | 8      | ☐                 |
-| F-12 | Tenant-isolation test suite (every model: tenant A can never read tenant B)                                                         | 8      | ☐                 |
-| F-13 | Base layout: sidebar nav per role, tenant switcher for Super Admin                                                                  | 6      | ☐                 |
+| ID   | Task                                                                                                                                | Est. h | Status                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------------------------------- |
+| F-01 | Install Laravel 13 Vue starter kit (Inertia, TS, Tailwind)                                                                          | 2      | ✅ Done                                 |
+| F-02 | Auth flow: login, register, logout, forgot/reset password, email verification, 2FA                                                  | 2      | ✅ Done (Fortify)                       |
+| F-03 | PostgreSQL 17 local setup, `.env` → `pgsql`, run migrations                                                                         | 2      | ✅ Done                                 |
+| F-04 | Git repo, `.gitignore`, branch strategy, GitHub remote, CI (Pint + PHPStan + Pest)                                                  | 4      | ◐ Repo + GitHub done; CI needs Postgres |
+| F-05 | Install Redis (or Memurai on Windows) + Horizon; queue/cache on Redis                                                               | 4      | ☐                                       |
+| F-06 | Module folder structure: `app/Domain/{Tenancy,Employees,Imports,Compensation,Promotion,AI,Integrations,Billing}`                    | 4      | ◐ Tenancy module done                   |
+| F-07 | **Tenancy:** `tenants` table, `tenant_id` + `BelongsToTenant` trait + global scope, current-tenant resolver middleware              | 16     | ✅ Done                                 |
+| F-08 | Registration creates tenant (company) + first Org Admin user; invite users by email                                                 | 8      | ✅ Done                                 |
+| F-09 | Roles & permissions (Super Admin, Org Admin, HR Admin, Comp Manager, Dept Manager, Finance Approver, Exec Viewer) with spatie teams | 12     | ✅ Done                                 |
+| F-10 | Enforce 2FA for admin roles; session timeout; password policy                                                                       | 4      | ☐                                       |
+| F-11 | Audit log on all sensitive models (salary, approvals, role changes)                                                                 | 8      | ☐                                       |
+| F-12 | Tenant-isolation test suite (every model: tenant A can never read tenant B)                                                         | 8      | ◐ Started (invitations)                 |
+| F-13 | Base layout: sidebar nav per role, tenant switcher for Super Admin                                                                  | 6      | ◐ Role-based nav done                   |
 
 **Exit criteria:** a new company can register, invite users with roles, and isolation tests pass.
 
@@ -196,15 +196,15 @@ Protected characteristics (gender, age, ethnicity, etc.) are never sent to the m
 
 ## Phase 7 — Pilot & Launch (Weeks 23–26)
 
-| ID   | Task                                                                                          | Est. h | Status |
-| ---- | --------------------------------------------------------------------------------------------- | ------ | ------ |
-| L-01 | Billing: Cashier + Paddle, plans (Starter/Professional/Business), trial, seat/employee limits | 16     | ☐      |
-| L-02 | Filament super-admin panel: tenants, plans, usage, impersonation (audited)                    | 12     | ☐      |
-| L-03 | Production hosting (Laravel Cloud or Forge + AWS, EU region option), CI/CD deploy             | 12     | ☐      |
-| L-04 | Legal: Terms, Privacy Policy, DPA, sub-processor list                                         | —      | ☐      |
-| L-05 | Onboarding wizard (company → structure → import → bands)                                      | 12     | ☐      |
-| L-06 | Pilot onboarding (3–5 companies), run sample cycle, feedback fixes                            | 48     | ☐      |
-| L-07 | Landing page, docs/help centre, support process                                               | 16     | ☐      |
+| ID   | Task                                                                                          | Est. h | Status                                |
+| ---- | --------------------------------------------------------------------------------------------- | ------ | ------------------------------------- |
+| L-01 | Billing: Cashier + Paddle, plans (Starter/Professional/Business), trial, seat/employee limits | 16     | ☐                                     |
+| L-02 | Filament super-admin panel: tenants, plans, usage, impersonation (audited)                    | 12     | ◐ Basic panel done (companies, users) |
+| L-03 | Production hosting (Laravel Cloud or Forge + AWS, EU region option), CI/CD deploy             | 12     | ☐                                     |
+| L-04 | Legal: Terms, Privacy Policy, DPA, sub-processor list                                         | —      | ☐                                     |
+| L-05 | Onboarding wizard (company → structure → import → bands)                                      | 12     | ☐                                     |
+| L-06 | Pilot onboarding (3–5 companies), run sample cycle, feedback fixes                            | 48     | ☐                                     |
+| L-07 | Landing page, docs/help centre, support process                                               | 16     | ☐                                     |
 
 ---
 

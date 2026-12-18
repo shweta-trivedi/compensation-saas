@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\UserStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * @extends Factory<User>
@@ -25,6 +28,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'tenant_id' => Tenant::factory(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
@@ -34,6 +38,42 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    /**
+     * Give the user a role in their company.
+     */
+    public function withRole(string $role): static
+    {
+        return $this->afterCreating(function (User $user) use ($role): void {
+            $registrar = app(PermissionRegistrar::class);
+            $previous = $registrar->getPermissionsTeamId();
+            $registrar->setPermissionsTeamId($user->tenant_id);
+            $user->assignRole($role);
+            $registrar->setPermissionsTeamId($previous);
+            $user->unsetRelation('roles')->unsetRelation('permissions');
+        });
+    }
+
+    /**
+     * A platform super admin (our own staff), not attached to any company.
+     */
+    public function superAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'tenant_id' => null,
+            'is_super_admin' => true,
+        ]);
+    }
+
+    /**
+     * A user who has been disabled by their company admin.
+     */
+    public function disabled(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => UserStatus::Disabled,
+        ]);
     }
 
     /**
