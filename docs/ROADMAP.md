@@ -77,12 +77,12 @@ integrations later won't require a rewrite.
 
 | ID   | Task                                                                                                             | Est. h | Status |
 | ---- | ---------------------------------------------------------------------------------------------------------------- | ------ | ------ |
-| E-01 | Locations (country, currency, timezone)                                                                          | 4      | ☐      |
-| E-02 | Departments (tree, head of dept)                                                                                 | 6      | ☐      |
-| E-03 | Job families, job levels/grades                                                                                  | 6      | ☐      |
-| E-04 | Employees: profile, external_id, manager_id (hierarchy), status, hire date, location, dept, level                | 12     | ☐      |
-| E-05 | **Effective-dated** salary records (`employee_compensations`: base, currency, effective_from/to, reason, source) | 10     | ☐      |
-| E-06 | Employee list/detail screens with filters, permission-aware salary visibility                                    | 12     | ☐      |
+| E-01 | Locations (country, currency, timezone)                                                                          | 4      | ◐      |
+| E-02 | Departments (tree, head of dept)                                                                                 | 6      | ◐      |
+| E-03 | Job families, job levels/grades                                                                                  | 6      | ◐      |
+| E-04 | Employees: profile, external_id, manager_id (hierarchy), status, hire date, location, dept, level                | 12     | ✅     |
+| E-05 | **Effective-dated** salary records (`employee_compensations`: base, currency, effective_from/to, reason, source) | 10     | ✅     |
+| E-06 | Employee list/detail screens with filters, permission-aware salary visibility                                    | 12     | ✅     |
 
 ### 1B. Import pipeline (shared by CSV, XLSX, BambooHR, Workday)
 
@@ -95,18 +95,20 @@ Upload / Sync → import_batches → import_rows (staging, raw JSONB)
 
 | ID   | Task                                                                                                                                                                  | Est. h | Status |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
-| I-01 | Schema: `import_batches` (source, status, counts, file, mapping_id, created_by), `import_rows` (raw JSONB, normalized JSONB, errors JSONB, action create/update/skip) | 6      | ☐      |
-| I-02 | Upload CSV/XLSX → store file (S3/local) → queued job parses into `import_rows` (chunked, handles 5k+ rows)                                                            | 8      | ☐      |
-| I-03 | Column mapping UI: auto-match headers, save mapping templates per tenant                                                                                              | 10     | ☐      |
-| I-04 | Normalisers: dates (multiple formats), currency codes, decimal salaries (`1,20,000.50`, `120000`), status, trim/case                                                  | 6      | ☐      |
-| I-05 | Validators: required fields, unique external_id/email, valid manager reference, dept/level exists (or auto-create option), currency valid, salary > 0                 | 8      | ☐      |
-| I-06 | Dry-run preview: X to create, Y to update, Z errors; diff view for updates (old → new salary)                                                                         | 10     | ☐      |
-| I-07 | Commit: idempotent upsert by `external_id`, resolve manager hierarchy in second pass, write effective-dated salary history, all in one transaction                    | 10     | ☐      |
-| I-08 | Error report download (original row + error column) as XLSX                                                                                                           | 4      | ☐      |
-| I-09 | Import history screen, progress bar (polling), rollback of a batch (soft)                                                                                             | 6      | ☐      |
-| I-10 | Downloadable template file with sample data + field guide                                                                                                             | 2      | ☐      |
-| I-11 | `ImportSource` interface (`CsvSource`, `XlsxSource`, later `BambooHrSource`, `WorkdaySource`)                                                                         | 4      | ☐      |
-| I-12 | Pest tests: messy real-world files, 2,000-row performance, cross-tenant safety                                                                                        | 8      | ☐      |
+| I-01 | Schema: `import_batches` (source, status, counts, file, mapping_id, created_by), `import_rows` (raw JSONB, normalized JSONB, errors JSONB, action create/update/skip) | 6      | ✅     |
+| I-02 | Upload CSV/XLSX → store file (S3/local) → queued job parses into `import_rows` (chunked, handles 5k+ rows)                                                            | 8      | ✅     |
+| I-03 | Column mapping UI: auto-match headers, save mapping templates per tenant                                                                                              | 10     | ◐      |
+| I-04 | Normalisers: dates (multiple formats), currency codes, decimal salaries (`1,20,000.50`, `120000`), status, trim/case                                                  | 6      | ✅     |
+| I-05 | Validators: required fields, unique external_id/email, valid manager reference, dept/level exists (or auto-create option), currency valid, salary > 0                 | 8      | ✅     |
+| I-06 | Dry-run preview: X to create, Y to update, Z errors; diff view for updates (old → new salary)                                                                         | 10     | ✅     |
+| I-07 | Commit: idempotent upsert by `external_id`, resolve manager hierarchy in second pass, write effective-dated salary history, all in one transaction                    | 10     | ✅     |
+| I-08 | Error report download (original row + error column) as XLSX                                                                                                           | 4      | ✅     |
+| I-09 | Import history screen, progress bar (polling), rollback of a batch (soft)                                                                                             | 6      | ◐      |
+| I-10 | Downloadable template file with sample data + field guide                                                                                                             | 2      | ✅     |
+| I-11 | `ImportSource` interface (`CsvSource`, `XlsxSource`, later `BambooHrSource`, `WorkdaySource`)                                                                         | 4      | ◐      |
+| I-12 | Pest tests: messy real-world files, 2,000-row performance, cross-tenant safety                                                                                        | 8      | ◐      |
+
+**Notes (done 2026-12-19):** E-01–E-03 are read-only lists filled by imports (no edit screens or department tree UI yet). I-03 remembers the last mapping (no named templates). I-09 has history and polling progress, but no rollback (decision D7). I-11: one shared pipeline (`SpreadsheetFile` → planner → committer); the `ImportSource` interface comes with BambooHR. I-12: messy-file, cross-tenant and permission tests are written; 2,000 rows measured at ~5 s to check and ~10 s to import (local).
 
 **Exit criteria:** an HR admin uploads a real 2,000-row spreadsheet, fixes errors from the report,
 re-uploads, and sees correct employees, hierarchy and salary history. Re-running the same file changes nothing.

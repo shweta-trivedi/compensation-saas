@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d49be6ea78d340b3da209e919e14dc52",
+    "content-hash": "7010ea0b771b193bcb1465e435a20f9c",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -6303,6 +6303,67 @@
             ],
             "time": "2026-04-27T14:27:52+00:00",
             "published-time": "2026-04-27T14:28:22+00:00"
+        },
+        {
+            "name": "spatie/simple-excel",
+            "version": "3.11.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/spatie/simple-excel.git",
+                "reference": "d333d78e0a76df66fae9b7633e74df8ada6c0c46"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/spatie/simple-excel/zipball/d333d78e0a76df66fae9b7633e74df8ada6c0c46",
+                "reference": "d333d78e0a76df66fae9b7633e74df8ada6c0c46",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/support": "^9.0|^10.0|^11.0|^12.0|^13.0",
+                "openspout/openspout": "^4.30 || ^5.0",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.0",
+                "pestphp/pest": "^4.7 || ^5.3",
+                "spatie/pest-plugin-snapshots": "^2.3.1",
+                "spatie/temporary-directory": "^2.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Spatie\\SimpleExcel\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Freek Van der Herten",
+                    "email": "freek@spatie.be",
+                    "homepage": "https://spatie.be",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Read and write simple Excel and CSV files",
+            "homepage": "https://github.com/spatie/simple-excel",
+            "keywords": [
+                "simple-excel",
+                "spatie"
+            ],
+            "support": {
+                "source": "https://github.com/spatie/simple-excel/tree/3.11.5"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/spatie",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-18T09:52:34+00:00",
+            "published-time": "2026-12-18T09:52:54+00:00"
         },
         {
             "name": "spomky-labs/aes-key-wrap",

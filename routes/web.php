@@ -16,3 +16,4 @@ Route::middleware(['guest', 'throttle:30,1'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+require __DIR__.'/employees.php';

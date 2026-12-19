@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutGrid, ShieldCheck, Users } from '@lucide/vue';
+import {
+    Building2,
+    FileUp,
+    LayoutGrid,
+    ShieldCheck,
+    UserRound,
+    Users,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -17,6 +24,9 @@ import {
 } from '@/components/ui/sidebar';
 import { useCan } from '@/composables/useCan';
 import { dashboard } from '@/routes';
+import { index as employeesIndex } from '@/routes/employees';
+import { index as importsIndex } from '@/routes/imports';
+import { index as organizationIndex } from '@/routes/organization';
 import { index as usersIndex } from '@/routes/users';
 import type { NavItem } from '@/types';
 
@@ -29,6 +39,19 @@ const mainNavItems = computed<NavItem[]>(() => [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    ...(can('employees.view')
+        ? [
+              { title: 'Employees', href: employeesIndex(), icon: UserRound },
+              {
+                  title: 'Organization',
+                  href: organizationIndex(),
+                  icon: Building2,
+              },
+          ]
+        : []),
+    ...(can('employees.import')
+        ? [{ title: 'Imports', href: importsIndex(), icon: FileUp }]
+        : []),
     ...(can('users.view')
         ? [{ title: 'Users', href: usersIndex(), icon: Users }]
         : []),
