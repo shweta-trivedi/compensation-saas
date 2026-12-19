@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $effective_to null = current
  * @property string $base_salary annual amount as an exact decimal string, e.g. "85000.00"
  * @property string $currency
+ * @property string|null $variable_target_percent target variable pay / bonus as % of base, e.g. "10.00"
  * @property CompensationReason $reason
  * @property int|null $import_batch_id
  * @property int|null $created_by
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Employee $employee
  * @property-read User|null $creator
  */
-#[Fillable(['employee_id', 'effective_from', 'effective_to', 'base_salary', 'currency', 'reason', 'import_batch_id', 'created_by'])]
+#[Fillable(['employee_id', 'effective_from', 'effective_to', 'base_salary', 'currency', 'variable_target_percent', 'reason', 'import_batch_id', 'created_by'])]
 class EmployeeCompensation extends Model
 {
     use BelongsToTenant;
@@ -46,6 +47,7 @@ class EmployeeCompensation extends Model
             'effective_from' => 'date',
             'effective_to' => 'date',
             'base_salary' => 'decimal:2',
+            'variable_target_percent' => 'decimal:2',
             'reason' => CompensationReason::class,
         ];
     }

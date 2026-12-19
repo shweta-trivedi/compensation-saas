@@ -1,52 +1,52 @@
-Emp ID,Employee Name,Work Email,Designation,Dept,Office,Function,Grade,Reports To,Employment Type,Status,Date of Joining,Date of Leaving,Annual Salary,Currency
-E1001,Meera Iyer,meera.iyer@acme-demo.com,Chief Executive Officer,Leadership,Bengaluru,Leadership,L8,,Full-time,Active,15/01/2016,,"1,20,00,000",INR
-E1002,Arjun Mehta,arjun.mehta@acme-demo.com,VP Engineering,Engineering,Bengaluru,Engineering,L7,E1001,Full-time,Active,01/03/2017,,"₹65,00,000",INR
-E1003,Sarah Collins,sarah.collins@acme-demo.com,VP Sales,Sales,London,Sales,L7,E1001,Full-time,Active,2018-06-11,,"£145,000",GBP
-E1004,Daniel Brooks,daniel.brooks@acme-demo.com,VP Finance,Finance,New York,Finance,L7,E1001,Full-time,Active,09/01/2019,,"$210,000",USD
-E1005,Kavya Reddy,kavya.reddy@acme-demo.com,Head of People,Human Resources,Pune,People,L6,E1001,Full-time,Active,20/07/2018,,"42,00,000",INR
-E1006,Wei Ling Tan,wei.ling.tan@acme-demo.com,Head of Product,Product,Singapore,Product,L6,E1001,Full-time,Active,05/02/2020,,"SGD 240,000",SGD
-E1010,Rohan Gupta,rohan.gupta@acme-demo.com,Engineering Manager,Engineering,Bengaluru,Engineering,L6,E1002,Full-time,Active,12/08/2019,,"38,00,000",INR
-E1011,Sneha Kulkarni,sneha.kulkarni@acme-demo.com,Engineering Manager,Engineering,Pune,Engineering,L6,E1002,Full-time,Active,03/02/2020,,"36,50,000",INR
-E1020,Aditya Sharma,aditya.sharma@acme-demo.com,Senior Software Engineer,Engineering,Bengaluru,Engineering,L5,E1010,Full-time,Active,14/09/2020,,"28,00,000",INR
-E1021,Priya Nair,priya.nair@acme-demo.com,Software Engineer,Engineering,Bengaluru,Engineering,L4,E1010,Full-time,Active,01/06/2021,,"18,50,000",INR
-E1022,Vikram Singh,vikram.singh@acme-demo.com,Software Engineer,Engineering,Bengaluru,Engineering,L4,E1010,Full-time,Active,15 Mar 2022,,"17,80,000",INR
-E1023,Ananya Das,ananya.das@acme-demo.com,Associate Software Engineer,Engineering,Bengaluru,Engineering,L3,E1010,Full-time,Active,18/07/2023,,"12,00,000",INR
-E1024,Karthik Raman,karthik.raman@acme-demo.com,Senior Software Engineer,Engineering,Bengaluru,Engineering,L5,E1010,Full-time,Active,10/11/2019,,"29,50,000",INR
-E1025,Neha Joshi,neha.joshi@acme-demo.com,QA Engineer,Engineering,Pune,Engineering,L4,E1011,Full-time,Active,02/05/2021,,"14,00,000",INR
-E1026,Siddharth Rao,siddharth.rao@acme-demo.com,Software Engineer,Engineering,Pune,Engineering,L4,E1011,Full-time,Active,2022-01-17,,"16,90,000",INR
-E1027,Pooja Patil,pooja.patil@acme-demo.com,Associate Software Engineer,Engineering,Pune,Engineering,L3,E1011,Full-time,Active,01/08/2023,,"11,50,000",INR
-E1028,Amit Deshmukh,amit.deshmukh@acme-demo.com,DevOps Engineer,Engineering,Pune,Engineering,L5,E1011,Full-time,Active,11/04/2020,,"24,00,000",INR
-E1029,Ishaan Malhotra,ishaan.malhotra@acme-demo.com,Staff Engineer,Engineering,Bengaluru,Engineering,L6,E1002,Full-time,Active,23/09/2018,,"52,00,000",INR
-E1030,James Whitaker,james.whitaker@acme-demo.com,Sales Manager,Sales,London,Sales,L6,E1003,Full-time,Active,04/04/2019,,"£92,000",GBP
-E1031,Olivia Bennett,olivia.bennett@acme-demo.com,Account Executive,Sales,London,Sales,L4,E1030,Full-time,Active,01/09/2021,,"£58,000",GBP
-E1032,Harry Evans,harry.evans@acme-demo.com,Account Executive,Sales,London,Sales,L4,E1030,Full-time,Active,14/02/2022,,"£56,500",GBP
-E1033,Emily Clarke,emily.clarke@acme-demo.com,Sales Development Rep,Sales,London,Sales,L3,E1030,Full-time,Active,06/03/2023,,£38k,GBP
-E1034,Michael Torres,michael.torres@acme-demo.com,Account Executive,Sales,New York,Sales,L4,E1003,Full-time,Active,19/10/2021,,"$95,000",USD
-E1035,Jessica Park,jessica.park@acme-demo.com,Sales Development Rep,Sales,New York,Sales,L3,E1034,Full-time,Active,08/05/2023,,"$62,000",USD
-E1036,Rahul Verma,rahul.verma@acme-demo.com,Inside Sales Executive,Sales,Bengaluru,Sales,L3,E1003,Full-time,Active,01/12/2022,,"9,60,000",INR
-E1040,Laura Mitchell,laura.mitchell@acme-demo.com,Financial Controller,Finance,New York,Finance,L6,E1004,Full-time,Active,17/06/2019,,"$150,000",USD
-E1041,Kevin Nguyen,kevin.nguyen@acme-demo.com,Financial Analyst,Finance,New York,Finance,L4,E1040,Full-time,Active,03/01/2022,,"$88,000",USD
-E1042,Divya Menon,divya.menon@acme-demo.com,Accountant,Finance,Bengaluru,Finance,L3,E1040,Full-time,Active,21/03/2022,,"10,80,000",INR
-E1050,Ritu Agarwal,ritu.agarwal@acme-demo.com,HR Business Partner,Human Resources,Pune,People,L5,E1005,Full-time,Active,09/09/2020,,"22,00,000",INR
-E1051,Farhan Qureshi,farhan.qureshi@acme-demo.com,Talent Acquisition Specialist,Human Resources,Pune,People,L4,E1005,Full-time,Active,25/01/2022,,"13,20,000",INR
-,,,,,,,,,,,,,,
-E1052,Nisha Bhatt,nisha.bhatt@acme-demo.com,HR Generalist,Human Resources,Bengaluru,People,L3,E1050,Part-time,Active,14/11/2023,,"8,40,000",INR
-E1060,Marcus Lim,marcus.lim@acme-demo.com,Product Manager,Product,Singapore,Product,L5,E1006,Full-time,Active,01/07/2021,,"SGD 150,000",SGD
-E1061,Aisha Rahman,aisha.rahman@acme-demo.com,Product Designer,Product,Singapore,Design,L4,E1006,Full-time,Active,16/08/2022,,"SGD 110,000",SGD
-E1062,Tanvi Shah,tanvi.shah@acme-demo.com,Product Manager,Product,Bengaluru,Product,L5,E1006,Full-time,Active,02/02/2021,,"30,00,000",INR
-E1063,Chris Ong,chris.ong@acme-demo.com,UX Researcher,Product,Singapore,Design,L4,E1060,Contract,Active,10/10/2023,,"SGD 98,000",SGD
-E1070,Gaurav Kapoor,gaurav.kapoor@acme-demo.com,Software Engineer,Engineering,Bengaluru,Engineering,L4,E1010,Full-time,Resigned,01/02/2021,31/10/2026,"17,00,000",INR
-E1071,Sophie Turner,sophie.turner@acme-demo.com,Account Executive,Sales,London,Sales,L4,E1030,Full-time,Terminated,01/05/2021,,"£55,000",GBP
-,Manoj Pillai,manoj.pillai@acme-demo.com,Software Engineer,Engineering,Bengaluru,Engineering,L4,E1010,Full-time,Active,01/04/2022,,"18,00,000",INR
-E1021,Priyanka Nair,priyanka.nair@acme-demo.com,Software Engineer,Engineering,Bengaluru,Engineering,L4,E1010,Full-time,Active,01/04/2022,,"18,20,000",INR
-E1080,Suresh Babu,suresh.babu.acme-demo.com,QA Engineer,Engineering,Pune,Engineering,L4,E1011,Full-time,Active,01/04/2022,,"14,50,000",INR
-E1081,Lakshmi Iyer,lakshmi.iyer@acme-demo.com,Accountant,Finance,Bengaluru,Finance,L3,E1040,Full-time,Active,31/02/2022,,"10,00,000",INR
-E1082,Tom Hughes,tom.hughes@acme-demo.com,Account Executive,Sales,London,Sales,L4,E1030,Full-time,Active,01/04/2022,,TBD,GBP
-E1083,Bhavna Sethi,bhavna.sethi@acme-demo.com,Recruiter,Human Resources,Pune,People,L3,E9999,Full-time,Active,01/04/2022,,"9,00,000",INR
-E1084,Nikhil Jain,nikhil.jain@acme-demo.com,Software Engineer,Engineering,Bengaluru,Engineering,L4,E1084,Full-time,Active,01/04/2022,,"17,50,000",INR
-E1085,Ankita Roy,priya.nair@acme-demo.com,Product Analyst,Product,Bengaluru,Product,L4,E1062,Full-time,Active,01/04/2022,,"16,00,000",INR
-E1086,George Adams,george.adams@acme-demo.com,Sales Development Rep,Sales,New York,Sales,L3,E1034,Seasonal,Active,01/04/2022,,"$60,000",USD
-E1090,Deepak Chauhan,deepak.chauhan@acme-demo.com,Support Engineer,Customer Success,Pune,Support,L3,E1011,Full-time,Active,05/06/2023,,"8,80,000",INR
-E1091,Shreya Ghosh,shreya.ghosh@acme-demo.com,Customer Success Manager,Customer Success,Bengaluru,Support,L4,E1003,Full-time,Active,12/12/2022,,"15,00,000",INR
-E1092,Ben Carter,ben.carter@acme-demo.com,Customer Success Manager,Customer Success,London,Support,L4,E1003,Full-time,Active,03/04/2023,,"£52,000",GBP
-E1093,Zara Khan,zara.khan@acme-demo.com,Data Analyst,Finance,Bengaluru,Finance,L4,E1040,Full-time,Active,18/09/2023,,"14,40,000",INR
+Emp ID,Employee Name,Work Email,Gender,Designation,Business Unit,Dept,Office,City,Country,Function,Level,Grade,Reports To,Approver 1,Employment Type,Status,Date of Joining,Role Start Date,Date of Leaving,Annual Salary,Currency,Variable Pay %,Transport Allowance,Performance Rating,Highest Qualification
+E1001,Meera Iyer,meera.iyer@acme-demo.com,Female,Chief Executive Officer,Acme India,Leadership,Bengaluru,Bengaluru,India,Leadership,L8,G9,,,Full-time,Active,15/01/2016,01/04/2024,,"1,20,00,000",INR,40,"24,000",Meets Expectations,B.Tech
+E1002,Arjun Mehta,arjun.mehta@acme-demo.com,Male,VP Engineering,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L7,G8,E1001,E1005,Full-time,Active,01/03/2017,01/03/2017,,"₹65,00,000",INR,30%,"24,000",Exceeds Expectations,MBA
+E1003,Sarah Collins,sarah.collins@acme-demo.com,Female,VP Sales,Acme UK,Sales,London,London,United Kingdom,Sales,L7,G8,E1001,E1005,Full-time,Active,2018-06-11,2018-06-11,,"£145,000",GBP,30%,,Meets Expectations,B.Com
+E1004,Daniel Brooks,daniel.brooks@acme-demo.com,Male,VP Finance,Acme US,Finance,New York,New York,US,Finance,L7,G8,E1001,E1005,Full-time,Active,09/01/2019,01/04/2024,,"$210,000",USD,30%,,Outstanding,M.Sc
+E1005,Kavya Reddy,kavya.reddy@acme-demo.com,Female,Head of People,Acme India,Human Resources,Pune,Pune,India,People,L6,G7,E1001,E1001,Full-time,Active,20/07/2018,20/07/2018,,"42,00,000",INR,20,"24,000",Partially Meets,BA
+E1006,Wei Ling Tan,wei.ling.tan@acme-demo.com,Female,Head of Product,Acme APAC,Product,Singapore,Singapore,SG,Product,L6,G7,E1001,E1005,Full-time,Active,05/02/2020,05/02/2020,,"SGD 240,000",SGD,20,,Meets Expectations,B.Tech
+E1010,Rohan Gupta,rohan.gupta@acme-demo.com,Male,Engineering Manager,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L6,G7,E1002,E1005,Full-time,Active,12/08/2019,01/04/2024,,"38,00,000",INR,20,"24,000",Exceeds Expectations,MBA
+E1011,Sneha Kulkarni,sneha.kulkarni@acme-demo.com,Female,Engineering Manager,Acme India,Engineering,Pune,Pune,India,Engineering,L6,G7,E1002,E1005,Full-time,Active,03/02/2020,03/02/2020,,"36,50,000",INR,20,"24,000",Meets Expectations,B.Tech
+E1020,Aditya Sharma,aditya.sharma@acme-demo.com,Male,Senior Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L5,G6,E1010,E1005,Full-time,Active,14/09/2020,14/09/2020,,"28,00,000",INR,15,"24,000",Outstanding,MBA
+E1021,Priya Nair,priya.nair@acme-demo.com,Female,Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L4,G5,E1010,E1005,Full-time,Active,01/06/2021,01/04/2024,,"18,50,000",INR,10,"24,000",Partially Meets,B.Com
+E1022,Vikram Singh,vikram.singh@acme-demo.com,Male,Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L4,G5,E1010,E1005,Full-time,Active,15 Mar 2022,15 Mar 2022,,"17,80,000",INR,10,"24,000",Meets Expectations,M.Sc
+E1023,Ananya Das,ananya.das@acme-demo.com,Female,Associate Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L3,G4,E1010,E1005,Full-time,Active,18/07/2023,18/07/2023,,"12,00,000",INR,8,"24,000",Exceeds Expectations,BA
+E1024,Karthik Raman,karthik.raman@acme-demo.com,Male,Senior Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L5,G6,E1010,E1005,Full-time,Active,10/11/2019,01/04/2024,,"29,50,000",INR,15,"24,000",Meets Expectations,B.Tech
+E1025,Neha Joshi,neha.joshi@acme-demo.com,Female,QA Engineer,Acme India,Engineering,Pune,Pune,India,Engineering,L4,G5,E1011,E1005,Full-time,Active,02/05/2021,02/05/2021,,"14,00,000",INR,10,"24,000",Outstanding,MBA
+E1026,Siddharth Rao,siddharth.rao@acme-demo.com,Male,Software Engineer,Acme India,Engineering,Pune,Pune,India,Engineering,L4,G5,E1011,E1005,Full-time,Active,2022-01-17,2022-01-17,,"16,90,000",INR,10,"24,000",Partially Meets,B.Tech
+E1027,Pooja Patil,pooja.patil@acme-demo.com,Female,Associate Software Engineer,Acme India,Engineering,Pune,Pune,India,Engineering,L3,G4,E1011,E1005,Full-time,Active,01/08/2023,01/04/2024,,"11,50,000",INR,8,"24,000",Meets Expectations,MBA
+E1028,Amit Deshmukh,amit.deshmukh@acme-demo.com,Male,DevOps Engineer,Acme India,Engineering,Pune,Pune,India,Engineering,L5,G6,E1011,E1005,Full-time,Active,11/04/2020,11/04/2020,,"24,00,000",INR,15,"24,000",Exceeds Expectations,B.Com
+E1029,Ishaan Malhotra,ishaan.malhotra@acme-demo.com,Male,Staff Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L6,G7,E1002,E1005,Full-time,Active,23/09/2018,23/09/2018,,"52,00,000",INR,20,"24,000",Meets Expectations,M.Sc
+E1030,James Whitaker,james.whitaker@acme-demo.com,Male,Sales Manager,Acme UK,Sales,London,London,United Kingdom,Sales,L6,G7,E1003,E1005,Full-time,Active,04/04/2019,01/04/2024,,"£92,000",GBP,20,,Outstanding,BA
+E1031,Olivia Bennett,olivia.bennett@acme-demo.com,Female,Account Executive,Acme UK,Sales,London,London,United Kingdom,Sales,L4,G5,E1030,E1005,Full-time,Active,01/09/2021,01/09/2021,,"£58,000",GBP,10,,Partially Meets,B.Tech
+E1032,Harry Evans,harry.evans@acme-demo.com,Male,Account Executive,Acme UK,Sales,London,London,United Kingdom,Sales,L4,G5,E1030,E1005,Full-time,Active,14/02/2022,14/02/2022,,"£56,500",GBP,10,,Meets Expectations,MBA
+E1033,Emily Clarke,emily.clarke@acme-demo.com,Female,Sales Development Rep,Acme UK,Sales,London,London,United Kingdom,Sales,L3,G4,E1030,E1005,Full-time,Active,06/03/2023,01/04/2024,,£38k,GBP,8,,Exceeds Expectations,B.Tech
+E1034,Michael Torres,michael.torres@acme-demo.com,Male,Account Executive,Acme US,Sales,New York,New York,US,Sales,L4,G5,E1003,E1005,Full-time,Active,19/10/2021,19/10/2021,,"$95,000",USD,10,,Meets Expectations,MBA
+E1035,Jessica Park,jessica.park@acme-demo.com,Female,Sales Development Rep,Acme US,Sales,New York,New York,US,Sales,L3,G4,E1034,E1005,Full-time,Active,08/05/2023,08/05/2023,,"$62,000",USD,8,,Outstanding,B.Com
+E1036,Rahul Verma,rahul.verma@acme-demo.com,Male,Inside Sales Executive,Acme India,Sales,Bengaluru,Bengaluru,India,Sales,L3,G4,E1003,E1005,Full-time,Active,01/12/2022,01/04/2024,,"9,60,000",INR,8,"24,000",Partially Meets,M.Sc
+E1040,Laura Mitchell,laura.mitchell@acme-demo.com,Female,Financial Controller,Acme US,Finance,New York,New York,US,Finance,L6,G7,E1004,E1005,Full-time,Active,17/06/2019,17/06/2019,,"$150,000",USD,20,,Meets Expectations,BA
+E1041,Kevin Nguyen,kevin.nguyen@acme-demo.com,Male,Financial Analyst,Acme US,Finance,New York,New York,US,Finance,L4,G5,E1040,E1005,Full-time,Active,03/01/2022,03/01/2022,,"$88,000",USD,10,,Exceeds Expectations,B.Tech
+E1042,Divya Menon,divya.menon@acme-demo.com,Female,Accountant,Acme India,Finance,Bengaluru,Bengaluru,India,Finance,L3,G4,E1040,E1005,Full-time,Active,21/03/2022,01/04/2024,,"10,80,000",INR,8,"24,000",Meets Expectations,MBA
+E1050,Ritu Agarwal,ritu.agarwal@acme-demo.com,Female,HR Business Partner,Acme India,Human Resources,Pune,Pune,India,People,L5,G6,E1005,E1005,Full-time,Active,09/09/2020,09/09/2020,,"22,00,000",INR,15,"24,000",Outstanding,B.Tech
+E1051,Farhan Qureshi,farhan.qureshi@acme-demo.com,Male,Talent Acquisition Specialist,Acme India,Human Resources,Pune,Pune,India,People,L4,G5,E1005,E1005,Full-time,Active,25/01/2022,25/01/2022,,"13,20,000",INR,10,"24,000",Partially Meets,MBA
+,,,,,,,,,,,,,,,,,,,,,,,,,
+E1052,Nisha Bhatt,nisha.bhatt@acme-demo.com,Female,HR Generalist,Acme India,Human Resources,Bengaluru,Bengaluru,India,People,L3,G4,E1050,E1005,Part-time,Active,14/11/2023,01/04/2024,,"8,40,000",INR,8,"24,000",Meets Expectations,B.Com
+E1060,Marcus Lim,marcus.lim@acme-demo.com,Male,Product Manager,Acme APAC,Product,Singapore,Singapore,SG,Product,L5,G6,E1006,E1005,Full-time,Active,01/07/2021,01/07/2021,,"SGD 150,000",SGD,15,,Exceeds Expectations,M.Sc
+E1061,Aisha Rahman,aisha.rahman@acme-demo.com,Female,Product Designer,Acme APAC,Product,Singapore,Singapore,SG,Design,L4,G5,E1006,E1005,Full-time,Active,16/08/2022,16/08/2022,,"SGD 110,000",SGD,10,,Meets Expectations,BA
+E1062,Tanvi Shah,tanvi.shah@acme-demo.com,Female,Product Manager,Acme India,Product,Bengaluru,Bengaluru,India,Product,L5,G6,E1006,E1005,Full-time,Active,02/02/2021,01/04/2024,,"30,00,000",INR,15,"24,000",Outstanding,B.Tech
+E1063,Chris Ong,chris.ong@acme-demo.com,Male,UX Researcher,Acme APAC,Product,Singapore,Singapore,SG,Design,L4,G5,E1060,E1005,Contract,Active,10/10/2023,10/10/2023,,"SGD 98,000",SGD,10,,Partially Meets,MBA
+E1070,Gaurav Kapoor,gaurav.kapoor@acme-demo.com,Male,Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L4,G5,E1010,E1005,Full-time,Resigned,01/02/2021,01/02/2021,31/10/2026,"17,00,000",INR,10,"24,000",Meets Expectations,B.Tech
+E1071,Sophie Turner,sophie.turner@acme-demo.com,Female,Account Executive,Acme UK,Sales,London,London,United Kingdom,Sales,L4,G5,E1030,E1005,Full-time,Terminated,01/05/2021,01/04/2024,,"£55,000",GBP,10,,Exceeds Expectations,MBA
+,Manoj Pillai,manoj.pillai@acme-demo.com,Male,Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L4,G5,E1010,E1005,Full-time,Active,01/04/2022,01/04/2022,,"18,00,000",INR,10,"24,000",Meets Expectations,B.Com
+E1021,Priyanka Nair,priyanka.nair@acme-demo.com,Female,Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L4,G5,E1010,E1005,Full-time,Active,01/04/2022,01/04/2022,,"18,20,000",INR,10,"24,000",Outstanding,M.Sc
+E1080,Suresh Babu,suresh.babu.acme-demo.com,Male,QA Engineer,Acme India,Engineering,Pune,Pune,India,Engineering,L4,G5,E1011,E1005,Full-time,Active,01/04/2022,01/04/2024,,"14,50,000",INR,10,"24,000",Partially Meets,BA
+E1081,Lakshmi Iyer,lakshmi.iyer@acme-demo.com,Female,Accountant,Acme India,Finance,Bengaluru,Bengaluru,India,Finance,L3,G4,E1040,E1005,Full-time,Active,31/02/2022,31/02/2022,,"10,00,000",INR,8,"24,000",Meets Expectations,B.Tech
+E1082,Tom Hughes,tom.hughes@acme-demo.com,Male,Account Executive,Acme UK,Sales,London,London,United Kingdom,Sales,L4,G5,E1030,E1005,Full-time,Active,01/04/2022,01/04/2022,,TBD,GBP,10,,Exceeds Expectations,MBA
+E1083,Bhavna Sethi,bhavna.sethi@acme-demo.com,Female,Recruiter,Acme India,Human Resources,Pune,Pune,India,People,L3,G4,E9999,E1005,Full-time,Active,01/04/2022,01/04/2024,,"9,00,000",INR,8,"24,000",Meets Expectations,B.Tech
+E1084,Nikhil Jain,nikhil.jain@acme-demo.com,Male,Software Engineer,Acme India,Engineering,Bengaluru,Bengaluru,India,Engineering,L4,G5,E1084,E1005,Full-time,Active,01/04/2022,01/04/2022,,"17,50,000",INR,10,"24,000",Outstanding,MBA
+E1085,Ankita Roy,priya.nair@acme-demo.com,Female,Product Analyst,Acme India,Product,Bengaluru,Bengaluru,India,Product,L4,G5,E1062,E1005,Full-time,Active,01/04/2022,01/04/2022,,"16,00,000",INR,10,"24,000",Partially Meets,B.Com
+E1086,George Adams,george.adams@acme-demo.com,Male,Sales Development Rep,Acme US,Sales,New York,New York,US,Sales,L3,G4,E1034,E1005,Seasonal,Active,01/04/2022,01/04/2024,,"$60,000",USD,8,,Meets Expectations,M.Sc
+E1090,Deepak Chauhan,deepak.chauhan@acme-demo.com,Male,Support Engineer,Acme India,Customer Success,Pune,Pune,India,Support,L3,G4,E1011,E1005,Full-time,Active,05/06/2023,05/06/2023,,"8,80,000",INR,8,"24,000",Exceeds Expectations,BA
+E1091,Shreya Ghosh,shreya.ghosh@acme-demo.com,Female,Customer Success Manager,Acme India,Customer Success,Bengaluru,Bengaluru,India,Support,L4,G5,E1003,E1005,Full-time,Active,12/12/2022,12/12/2022,,"15,00,000",INR,10,"24,000",Meets Expectations,B.Tech
+E1092,Ben Carter,ben.carter@acme-demo.com,Male,Customer Success Manager,Acme UK,Customer Success,London,London,United Kingdom,Support,L4,G5,E1003,E1005,Full-time,Active,03/04/2023,01/04/2024,,"£52,000",GBP,10,,Outstanding,MBA
+E1093,Zara Khan,zara.khan@acme-demo.com,Female,Data Analyst,Acme India,Finance,Bengaluru,Bengaluru,India,Finance,L4,G5,E1040,E1005,Full-time,Active,18/09/2023,18/09/2023,,"14,40,000",INR,10,"24,000",Partially Meets,B.Tech

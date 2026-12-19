@@ -6,11 +6,12 @@ use App\Domain\Employees\CompensationReason;
 use App\Domain\Employees\EmployeeSource;
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Employees\Models\EmployeeCompensation;
+use App\Domain\Employees\Models\EmployeePayComponent;
+use App\Domain\Employees\Models\EmployeeRating;
 use App\Domain\Imports\ImportStatus;
 use App\Domain\Imports\Models\ImportBatch;
 use App\Domain\Imports\Models\ImportRow;
 use App\Domain\Imports\RowAction;
-use App\Domain\Organization\Models\JobLevel;
 use App\Domain\Tenancy\Models\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,14 @@ final class EmployeeImportCommitter
     /** Advisory lock namespace for employee imports (second key is the tenant id). */
     public const LOCK_KEY = 72001;
 
+    /** Employee columns that point at another employee, keyed by import field. */
+    private const PEOPLE_LINKS = [
+        'manager_code' => 'manager_id',
+        'approver_1_code' => 'approver_1_id',
+        'approver_2_code' => 'approver_2_id',
+        'approver_3_code' => 'approver_3_id',
+    ];
+
     public function __construct(private readonly EmployeeImportStore $store) {}
 
     public function commit(ImportBatch $batch, Tenant $tenant): void
@@ -41,8 +50,10 @@ final class EmployeeImportCommitter
 
             $referenceIds = $this->createReferenceData($planner->newReference());
             $idsByCode = $this->saveEmployees($rows, $planner, $referenceIds);
-            $this->saveManagers($rows, $idsByCode);
-            $this->saveSalaries($rows, $batch);
+            $this->savePeopleLinks($rows, $idsByCode);
+            $this->saveCompensation($rows, $batch);
+            $this->saveAllowances($rows, $batch);
+            $this->saveRatings($rows, $batch);
 
             $this->store->saveRows($rows);
 
@@ -67,16 +78,14 @@ final class EmployeeImportCommitter
     private function createReferenceData(array $newReference): array
     {
         $ids = [];
-        $nextRank = (int) JobLevel::query()->max('rank');
 
         foreach (EmployeeImportPlanner::REFERENCE_FIELDS as $field => $model) {
-            $column = $field === 'job_level' ? 'code' : 'name';
+            $byCode = in_array($field, EmployeeImportPlanner::CODE_FIELDS, true);
+            $column = $byCode ? 'code' : 'name';
+            $nextRank = $byCode ? (int) $model::query()->max('rank') : 0;
 
             foreach ($newReference[$field] ?? [] as $name) {
-                $attributes = $field === 'job_level'
-                    ? ['code' => $name, 'name' => $name, 'rank' => ++$nextRank]
-                    : ['name' => $name];
-                $model::query()->create($attributes);
+                $model::query()->create($byCode ? ['code' => $name, 'name' => $name, 'rank' => ++$nextRank] : ['name' => $name]);
             }
 
             $ids[$field] = $model::query()->get(['id', $column])
@@ -103,20 +112,27 @@ final class EmployeeImportCommitter
             }
 
             $n = $row->normalized;
-            $attributes = array_filter([
+            $attributes = [
                 'first_name' => $n['first_name'],
                 'last_name' => $n['last_name'],
                 'email' => $n['email'],
+                'gender' => $n['gender'],
                 'job_title' => $n['job_title'],
+                'employee_role' => $n['employee_role'],
+                'sub_function' => $n['sub_function'],
+                'employee_group' => $n['employee_group'],
                 'employment_type' => $n['employment_type'],
                 'status' => $n['status'],
                 'hire_date' => $n['hire_date'],
+                'role_start_date' => $n['role_start_date'],
                 'termination_date' => $n['termination_date'],
-                'department_id' => $this->refId($referenceIds, 'department', $n['department']),
-                'location_id' => $this->refId($referenceIds, 'location', $n['location']),
-                'job_family_id' => $this->refId($referenceIds, 'job_family', $n['job_family']),
-                'job_level_id' => $this->refId($referenceIds, 'job_level', $n['job_level']),
-            ], fn ($v) => $v !== null); // empty cells never clear existing data
+                'city' => $n['city'],
+                'country_code' => $n['country'],
+            ];
+            foreach (array_keys(EmployeeImportPlanner::REFERENCE_FIELDS) as $field) {
+                $attributes["{$field}_id"] = $this->refId($referenceIds, $field, $n[$field]);
+            }
+            $attributes = array_filter($attributes, fn ($v) => $v !== null); // empty cells never clear data
 
             $employee = $planner->existingEmployee((string) $n['employee_code']);
 
@@ -124,10 +140,14 @@ final class EmployeeImportCommitter
                 $employee = Employee::create([
                     'employee_code' => $n['employee_code'],
                     'source' => EmployeeSource::Import,
+                    'custom_fields' => (object) $n['custom'],
                     ...$attributes,
                 ]);
             } else {
                 $employee->fill($attributes);
+                if ($n['custom'] !== []) {
+                    $employee->custom_fields = [...$employee->custom_fields, ...$n['custom']];
+                }
                 if ($employee->trashed()) {
                     $employee->deleted_at = null;
                 }
@@ -142,52 +162,52 @@ final class EmployeeImportCommitter
     }
 
     /**
-     * Managers are set after all employees exist, so a manager can appear later in the file.
+     * Manager and approvers are set after all employees exist, so they can appear
+     * later in the file. One UPDATE per (column, person) instead of one per employee.
      *
      * @param  Collection<int, ImportRow>  $rows
      * @param  array<string, int>  $idsByCode
      */
-    private function saveManagers(Collection $rows, array $idsByCode): void
+    private function savePeopleLinks(Collection $rows, array $idsByCode): void
     {
-        // Group employees by their manager: one UPDATE per manager instead of one per employee.
-        $byManager = [];
-        foreach ($rows as $row) {
-            $managerCode = $row->normalized['manager_code'] ?? null;
-            $managerId = $managerCode === null ? null : ($idsByCode[mb_strtolower((string) $managerCode)] ?? null);
-            if ($managerId === null || $row->employee_id === null || ! in_array($row->action, [RowAction::Create, RowAction::Update], true)) {
-                continue;
+        foreach (self::PEOPLE_LINKS as $field => $column) {
+            $byPerson = [];
+            foreach ($rows as $row) {
+                $code = $row->normalized[$field] ?? null;
+                $personId = $code === null ? null : ($idsByCode[mb_strtolower((string) $code)] ?? null);
+                if ($personId === null || $row->employee_id === null || ! in_array($row->action, [RowAction::Create, RowAction::Update], true)) {
+                    continue;
+                }
+                $byPerson[$personId][] = $row->employee_id;
             }
-            $byManager[$managerId][] = $row->employee_id;
-        }
 
-        foreach ($byManager as $managerId => $employeeIds) {
-            foreach (array_chunk($employeeIds, 1000) as $chunk) {
-                Employee::withTrashed()->whereKey($chunk)->update(['manager_id' => $managerId]);
+            foreach ($byPerson as $personId => $employeeIds) {
+                foreach (array_chunk($employeeIds, 1000) as $chunk) {
+                    Employee::withTrashed()->whereKey($chunk)->update([$column => $personId]);
+                }
             }
         }
     }
 
     /**
-     * New employees get their first salary record. A changed salary closes the
-     * current record the day before and opens a new one: history is never overwritten.
+     * New pay record (base, currency, variable %). A change closes the current
+     * record the day before and opens a new one: history is never overwritten.
      *
      * @param  Collection<int, ImportRow>  $rows
      */
-    private function saveSalaries(Collection $rows, ImportBatch $batch): void
+    private function saveCompensation(Collection $rows, ImportBatch $batch): void
     {
         $now = now();
         $inserts = [];
 
         foreach ($rows as $row) {
-            $n = $row->normalized;
+            $package = $row->normalized['package'] ?? null;
             $isNew = $row->action === RowAction::Create;
-            $changed = $row->action === RowAction::Update && isset($row->changes['base_salary']);
-
-            if ($n['base_salary'] === null || $row->employee_id === null || (! $isNew && ! $changed)) {
+            if ($package === null || $row->employee_id === null || ! in_array($row->action, [RowAction::Create, RowAction::Update], true)) {
                 continue;
             }
 
-            $from = CarbonImmutable::parse((string) $n['salary_effective_date']);
+            $from = CarbonImmutable::parse((string) $row->normalized['pay_from']);
 
             if (! $isNew) {
                 EmployeeCompensation::query()
@@ -201,8 +221,9 @@ final class EmployeeImportCommitter
                 'employee_id' => $row->employee_id,
                 'effective_from' => $from->toDateString(),
                 'effective_to' => null,
-                'base_salary' => $n['base_salary'],
-                'currency' => $n['currency'],
+                'base_salary' => $package['base'],
+                'currency' => $package['currency'],
+                'variable_target_percent' => $package['variable'],
                 'reason' => ($isNew ? CompensationReason::Import : CompensationReason::Adjustment)->value,
                 'import_batch_id' => $batch->id,
                 'created_by' => $batch->created_by,
@@ -213,6 +234,81 @@ final class EmployeeImportCommitter
 
         foreach (array_chunk($inserts, 500) as $chunk) {
             EmployeeCompensation::query()->insert($chunk);
+        }
+    }
+
+    /**
+     * @param  Collection<int, ImportRow>  $rows
+     */
+    private function saveAllowances(Collection $rows, ImportBatch $batch): void
+    {
+        $now = now();
+        $inserts = [];
+
+        foreach ($rows as $row) {
+            $n = $row->normalized;
+            $names = $n['allowance_writes'] ?? [];
+            if ($names === [] || $row->employee_id === null || ! in_array($row->action, [RowAction::Create, RowAction::Update], true)) {
+                continue;
+            }
+
+            $from = CarbonImmutable::parse((string) $n['pay_from']);
+
+            foreach ($names as $name) {
+                if ($row->action === RowAction::Update) {
+                    EmployeePayComponent::query()
+                        ->where('employee_id', $row->employee_id)
+                        ->whereRaw('lower(name) = ?', [mb_strtolower($name)])
+                        ->whereNull('effective_to')
+                        ->update(['effective_to' => $from->subDay()->toDateString()]);
+                }
+
+                $inserts[] = [
+                    'tenant_id' => $batch->tenant_id,
+                    'employee_id' => $row->employee_id,
+                    'name' => mb_substr($name, 0, 100),
+                    'amount' => $n['allowances'][$name],
+                    'currency' => $n['currency'],
+                    'effective_from' => $from->toDateString(),
+                    'effective_to' => null,
+                    'import_batch_id' => $batch->id,
+                    'created_by' => $batch->created_by,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        foreach (array_chunk($inserts, 500) as $chunk) {
+            EmployeePayComponent::query()->insert($chunk);
+        }
+    }
+
+    /**
+     * @param  Collection<int, ImportRow>  $rows
+     */
+    private function saveRatings(Collection $rows, ImportBatch $batch): void
+    {
+        $period = (string) $batch->option('rating_period', (string) now()->year);
+        $now = now();
+
+        $values = $rows
+            ->filter(fn (ImportRow $row) => ($row->normalized['performance_rating'] ?? null) !== null
+                && $row->employee_id !== null
+                && in_array($row->action, [RowAction::Create, RowAction::Update], true))
+            ->map(fn (ImportRow $row) => [
+                'tenant_id' => $batch->tenant_id,
+                'employee_id' => $row->employee_id,
+                'period' => $period,
+                'rating' => $row->normalized['performance_rating'],
+                'import_batch_id' => $batch->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ])
+            ->values();
+
+        foreach ($values->chunk(500) as $chunk) {
+            EmployeeRating::query()->upsert($chunk->values()->all(), ['employee_id', 'period'], ['rating', 'import_batch_id', 'updated_at']);
         }
     }
 

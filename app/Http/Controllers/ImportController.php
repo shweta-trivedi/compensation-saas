@@ -97,11 +97,13 @@ class ImportController extends Controller
             'original_filename' => Str::limit($upload->getClientOriginalName(), 250, ''),
             'file_path' => $path,
             'headers' => $headers,
-            'mapping' => $this->suggestMapping($headers),
+            'mapping' => $mapping = $this->suggestMapping($headers),
             'options' => [
                 'date_order' => $tenant->country_code === 'US' ? DateParser::MDY : DateParser::DMY,
                 'auto_create' => true,
                 'salary_effective_date' => now()->toDateString(),
+                'rating_period' => (string) now()->year,
+                'extras' => (object) EmployeeFields::suggestExtras($headers, $mapping),
             ],
             'created_by' => $request->user()?->id,
         ]);
@@ -112,6 +114,7 @@ class ImportController extends Controller
     public function show(Request $request, ImportBatch $import): Response
     {
         $filter = (string) $request->query('filter', 'all');
+        $canSeeSensitive = (bool) $request->user()?->can('employees.view-sensitive');
 
         $rows = null;
         if (in_array($import->status, [ImportStatus::Validated, ImportStatus::Completed], true)) {
@@ -130,7 +133,7 @@ class ImportController extends Controller
                     'name' => trim(($r->normalized['first_name'] ?? '').' '.($r->normalized['last_name'] ?? '')),
                     'errors' => $r->errors,
                     'warnings' => $r->warnings,
-                    'changes' => $r->changes,
+                    'changes' => $canSeeSensitive ? $r->changes : array_diff_key($r->changes, ['gender' => true]),
                     'employee_id' => $r->employee_id,
                 ]);
         }
@@ -172,6 +175,10 @@ class ImportController extends Controller
             'options.date_order' => ['required', Rule::in(array_keys(DateParser::orders()))],
             'options.auto_create' => ['required', 'boolean'],
             'options.salary_effective_date' => ['required', 'date_format:Y-m-d'],
+            'options.rating_period' => ['nullable', 'string', 'max:20'],
+            'options.extras' => ['nullable', 'array'],
+            'options.extras.*.header' => ['required', 'string'],
+            'options.extras.*.kind' => ['required', 'in:ignore,custom,allowance'],
         ]);
 
         $mapping = [];
@@ -198,9 +205,22 @@ class ImportController extends Controller
             throw ValidationException::withMessages(['mapping' => 'Each column in your file can be used for only one field.']);
         }
 
+        // Extra columns: only headers that exist and are not already matched to a field.
+        $extras = [];
+        foreach ((array) ($data['options']['extras'] ?? []) as $extra) {
+            ['header' => $header, 'kind' => $kind] = $extra;
+            if ($kind !== 'ignore' && in_array($header, $import->headers, true) && ! in_array($header, $used, true)) {
+                $extras[$header] = $kind;
+            }
+        }
+
         $import->update([
             'mapping' => $mapping,
-            'options' => $data['options'],
+            'options' => [
+                ...$data['options'],
+                'rating_period' => trim((string) ($data['options']['rating_period'] ?? '')) ?: (string) now()->year,
+                'extras' => (object) $extras,
+            ],
             'status' => ImportStatus::Validating,
             'error_message' => null,
         ]);
@@ -279,8 +299,8 @@ class ImportController extends Controller
             if ($out === false) {
                 return;
             }
-            fputcsv($out, ['Employee ID', 'First Name', 'Last Name', 'Email', 'Job Title', 'Department', 'Location', 'Job Family', 'Job Level', 'Manager ID', 'Employment Type', 'Status', 'Hire Date', 'Termination Date', 'Base Salary', 'Currency', 'Salary Effective Date'], escape: '');
-            fputcsv($out, ['E1001', 'Priya', 'Sharma', 'priya.sharma@example.com', 'Software Engineer', 'Engineering', 'Bengaluru', 'Engineering', 'L3', 'E1000', 'Full-time', 'Active', '2023-04-01', '', '1800000', 'INR', ''], escape: '');
+            fputcsv($out, ['Employee ID', 'First Name', 'Last Name', 'Email', 'Gender', 'Job Title', 'Employee Role', 'Job Family', 'Sub Function', 'Job Level', 'Grade', 'Employment Type', 'Employee Group', 'Status', 'Hire Date', 'Role Start Date', 'Termination Date', 'Business Unit', 'Division', 'Department', 'Cost Center', 'Location', 'City', 'Country', 'Manager ID', 'Approver 1', 'Approver 2', 'Base Salary', 'Currency', 'Variable Pay %', 'Transport Allowance', 'Performance Rating', 'Highest Qualification'], escape: '');
+            fputcsv($out, ['E1001', 'Priya', 'Sharma', 'priya.sharma@example.com', 'Female', 'Software Engineer', 'Senior Associate', 'Engineering', 'Platform', 'L3', 'G5', 'Full-time', 'Regular', 'Active', '2023-04-01', '2024-04-01', '', 'Acme India', 'APAC', 'Engineering', 'CC-110', 'Bengaluru Office', 'Bengaluru', 'IN', 'E1000', 'E1000', 'E0900', '1800000', 'INR', '10', '24000', 'Exceeds Expectations', 'B.Tech'], escape: '');
             fclose($out);
         }, 'employee-import-template.csv', ['Content-Type' => 'text/csv']);
     }
@@ -319,12 +339,12 @@ class ImportController extends Controller
     }
 
     /**
-     * @return list<array{key: string, label: string, required: bool, help: string}>
+     * @return list<array{key: string, section: string, label: string, required: bool, help: string}>
      */
     private function fieldList(): array
     {
         return array_values(collect(EmployeeFields::all())
-            ->map(fn (array $f, string $key) => ['key' => $key, 'label' => $f['label'], 'required' => $f['required'], 'help' => $f['help']])
+            ->map(fn (array $f, string $key) => ['key' => $key, 'section' => $f['section'], 'label' => $f['label'], 'required' => $f['required'], 'help' => $f['help']])
             ->all());
     }
 

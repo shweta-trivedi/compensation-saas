@@ -115,6 +115,23 @@ re-uploads, and sees correct employees, hierarchy and salary history. Re-running
 
 ---
 
+## Phase 1.5 — Complete employee profile ✅ (2026-12-19)
+
+Spec: [specs/P1.5-employee-profile.md](specs/P1.5-employee-profile.md). Added after reviewing an existing compensation tool: the data salary-review plans filter on and calculate with.
+
+| ID   | Task                                                                                            | Status |
+| ---- | ----------------------------------------------------------------------------------------------- | ------ |
+| E-07 | Grade (separate from level), business unit, division, cost center (auto-created reference data) | ✅     |
+| E-08 | Sub-function, employee group, employee role, country, city, role start date (tenure in role)    | ✅     |
+| E-09 | Gender, visible only with `employees.view-sensitive` (Org Admin, HR Admin) — for pay equity     | ✅     |
+| E-10 | Approvers 1–3 (employee references)                                                             | ✅     |
+| E-11 | Variable pay target % on the effective-dated pay record                                         | ✅     |
+| E-12 | Allowances as effective-dated pay components; total fixed pay                                   | ✅     |
+| E-13 | Performance ratings per period                                                                  | ✅     |
+| E-14 | Custom fields from any extra column                                                             | ✅     |
+
+---
+
 ## Phase 2 — Compensation Engine (Weeks 7–12)
 
 | ID   | Task                                                                                                     | Est. h | Status |

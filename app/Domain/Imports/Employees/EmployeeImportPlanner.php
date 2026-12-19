@@ -3,14 +3,22 @@
 namespace App\Domain\Imports\Employees;
 
 use App\Domain\Employees\Models\Employee;
+use App\Domain\Employees\Models\EmployeePayComponent;
+use App\Domain\Employees\Models\EmployeeRating;
 use App\Domain\Imports\Models\ImportBatch;
 use App\Domain\Imports\Models\ImportRow;
 use App\Domain\Imports\Parsing\ChoiceParser;
+use App\Domain\Imports\Parsing\CountryParser;
 use App\Domain\Imports\Parsing\DateParser;
 use App\Domain\Imports\Parsing\InvalidValue;
 use App\Domain\Imports\Parsing\MoneyParser;
+use App\Domain\Imports\Parsing\PercentParser;
 use App\Domain\Imports\RowAction;
+use App\Domain\Organization\Models\BusinessUnit;
+use App\Domain\Organization\Models\CostCenter;
 use App\Domain\Organization\Models\Department;
+use App\Domain\Organization\Models\Division;
+use App\Domain\Organization\Models\Grade;
 use App\Domain\Organization\Models\JobFamily;
 use App\Domain\Organization\Models\JobLevel;
 use App\Domain\Organization\Models\Location;
@@ -26,6 +34,12 @@ use Illuminate\Support\Collection;
  *
  * Runs for the preview and again inside the commit transaction, so the
  * commit always acts on the current state of the database.
+ *
+ * What a row will write is left in `normalized`:
+ *  - `package`          [base, currency, variable] when a new pay record is needed
+ *  - `pay_from`         effective date for pay, variable % and allowances
+ *  - `allowance_writes` names of allowances that need a new record
+ *  - `custom`           custom fields (column name => value)
  */
 final class EmployeeImportPlanner
 {
@@ -35,6 +49,22 @@ final class EmployeeImportPlanner
         'location' => Location::class,
         'job_family' => JobFamily::class,
         'job_level' => JobLevel::class,
+        'grade' => Grade::class,
+        'business_unit' => BusinessUnit::class,
+        'division' => Division::class,
+        'cost_center' => CostCenter::class,
+    ];
+
+    /** Reference types matched by `code` instead of `name`. */
+    public const CODE_FIELDS = ['job_level', 'grade'];
+
+    public const APPROVER_FIELDS = ['approver_1_code', 'approver_2_code', 'approver_3_code'];
+
+    /** Plain text fields: field => max length. */
+    private const TEXT_FIELDS = [
+        'job_title' => 150, 'sub_function' => 150, 'employee_group' => 100, 'employee_role' => 100,
+        'city' => 100, 'manager_code' => 50, 'approver_1_code' => 50, 'approver_2_code' => 50,
+        'approver_3_code' => 50, 'performance_rating' => 100,
     ];
 
     /** @var array<string, array<string, string>> field => lowercased name => display name */
@@ -46,6 +76,9 @@ final class EmployeeImportPlanner
     /** @var array<string, Employee> employee_code (lowercased) => employee */
     private array $existingByCode = [];
 
+    /** @var array<int, string> employee id => rating for the import's period */
+    private array $existingRatings = [];
+
     /** @var array<string, string|null> lowercased location name => currency */
     private array $locationCurrencies = [];
 
@@ -55,16 +88,19 @@ final class EmployeeImportPlanner
      */
     public function plan(ImportBatch $batch, Tenant $tenant, Collection $rows): array
     {
-        $this->loadExisting();
+        $period = (string) $batch->option('rating_period', (string) now()->year);
+        $this->loadExisting($period);
 
         $mapping = $batch->mapping;
+        /** @var array<string, string> $extras */
+        $extras = (array) $batch->option('extras', []);
         $order = (string) $batch->option('date_order', DateParser::DMY);
-        $defaultSalaryDate = CarbonImmutable::parse((string) $batch->option('salary_effective_date', now()->toDateString()));
+        $defaultPayDate = CarbonImmutable::parse((string) $batch->option('salary_effective_date', now()->toDateString()));
         $autoCreate = (bool) $batch->option('auto_create', true);
 
         // Pass 1: clean each row on its own.
         foreach ($rows as $row) {
-            $this->normalizeRow($row, $mapping, $order);
+            $this->normalizeRow($row, $mapping, $extras, $order);
         }
 
         // Pass 2: checks across rows and against the database.
@@ -73,10 +109,11 @@ final class EmployeeImportPlanner
         $this->checkEmailsAgainstDatabase($rows);
         $this->checkReferenceData($rows, $autoCreate);
         $this->checkManagers($rows);
+        $this->checkApprovers($rows);
 
         // Pass 3: decide the action and what changes.
         foreach ($rows as $row) {
-            $this->decide($row, $tenant, $defaultSalaryDate);
+            $this->decide($row, $tenant, $defaultPayDate);
         }
 
         $counts = ['total' => $rows->count(), 'create' => 0, 'update' => 0, 'unchanged' => 0, 'skip' => 0];
@@ -90,26 +127,33 @@ final class EmployeeImportPlanner
         ];
     }
 
-    private function loadExisting(): void
+    private function loadExisting(string $period): void
     {
         foreach (self::REFERENCE_FIELDS as $field => $model) {
-            $column = $field === 'job_level' ? 'code' : 'name';
+            $column = in_array($field, self::CODE_FIELDS, true) ? 'code' : 'name';
             $this->existingReference[$field] = $model::query()->pluck($column)
                 ->mapWithKeys(fn ($name) => [mb_strtolower((string) $name) => (string) $name])->all();
             $this->newReference[$field] = [];
         }
 
         $this->existingByCode = Employee::withTrashed()
-            ->with(['department', 'location', 'jobFamily', 'jobLevel', 'manager', 'currentCompensation'])
+            ->with([
+                'department', 'location', 'jobFamily', 'jobLevel', 'grade', 'businessUnit', 'division', 'costCenter',
+                'manager', 'approver1', 'approver2', 'approver3', 'currentCompensation', 'currentPayComponents',
+            ])
             ->get()
             ->keyBy(fn (Employee $e) => mb_strtolower($e->employee_code))
             ->all();
+
+        $this->existingRatings = EmployeeRating::query()->where('period', $period)
+            ->pluck('rating', 'employee_id')->map(fn ($r) => (string) $r)->all();
     }
 
     /**
      * @param  array<string, string|null>  $mapping
+     * @param  array<string, string>  $extras  file header => custom | allowance
      */
-    private function normalizeRow(ImportRow $row, array $mapping, string $order): void
+    private function normalizeRow(ImportRow $row, array $mapping, array $extras, string $order): void
     {
         $errors = [];
         $warnings = [];
@@ -130,6 +174,21 @@ final class EmployeeImportPlanner
             }
 
             return $v;
+        };
+
+        // Runs a parser and turns its failure into a row error.
+        $parse = function (string $field, callable $parser, bool $prefix = true) use ($value, &$errors): ?string {
+            $v = $value($field);
+            if ($v === null) {
+                return null;
+            }
+            try {
+                return $parser($v);
+            } catch (InvalidValue $e) {
+                $errors[] = ['field' => $field, 'message' => ($prefix ? EmployeeFields::label($field).': ' : '').$e->getMessage()];
+
+                return null;
+            }
         };
 
         $n['employee_code'] = $text('employee_code', 50);
@@ -161,40 +220,29 @@ final class EmployeeImportPlanner
         }
         $n['email'] = $email;
 
-        $n['job_title'] = $text('job_title', 150);
+        foreach (self::TEXT_FIELDS as $field => $max) {
+            $n[$field] = $text($field, $max);
+        }
         foreach (array_keys(self::REFERENCE_FIELDS) as $field) {
-            $n[$field] = $text($field, $field === 'job_level' ? 50 : 150);
-        }
-        $n['manager_code'] = $text('manager_code', 50);
-
-        foreach (['employment_type', 'status'] as $field) {
-            $v = $value($field);
-            try {
-                $n[$field] = match (true) {
-                    $v === null => null,
-                    $field === 'status' => ChoiceParser::status($v)->value,
-                    default => ChoiceParser::employmentType($v)->value,
-                };
-            } catch (InvalidValue $e) {
-                $errors[] = ['field' => $field, 'message' => $e->getMessage()];
-                $n[$field] = null;
-            }
+            $n[$field] = $text($field, in_array($field, self::CODE_FIELDS, true) ? 50 : 150);
         }
 
-        foreach (['hire_date', 'termination_date', 'salary_effective_date'] as $field) {
-            $v = $value($field);
-            try {
-                $n[$field] = $v === null ? null : DateParser::parse($v, $order)->toDateString();
-            } catch (InvalidValue $e) {
-                $errors[] = ['field' => $field, 'message' => EmployeeFields::label($field).': '.$e->getMessage()];
-                $n[$field] = null;
-            }
+        $n['employment_type'] = $parse('employment_type', fn ($v) => ChoiceParser::employmentType($v)->value, false);
+        $n['status'] = $parse('status', fn ($v) => ChoiceParser::status($v)->value, false);
+        $n['gender'] = $parse('gender', fn ($v) => ChoiceParser::gender($v)->value, false);
+        $n['country'] = $parse('country', fn ($v) => CountryParser::parse($v), false);
+
+        foreach (['hire_date', 'termination_date', 'role_start_date', 'salary_effective_date'] as $field) {
+            $n[$field] = $parse($field, fn ($v) => DateParser::parse($v, $order)->toDateString());
         }
         if ($n['hire_date'] === null && ! $this->hasError($errors, 'hire_date')) {
             $errors[] = ['field' => 'hire_date', 'message' => 'Hire date is missing'];
         }
         if ($n['hire_date'] !== null && $n['termination_date'] !== null && $n['termination_date'] < $n['hire_date']) {
             $errors[] = ['field' => 'termination_date', 'message' => 'Termination date is before the hire date'];
+        }
+        if ($n['hire_date'] !== null && $n['role_start_date'] !== null && $n['role_start_date'] < $n['hire_date']) {
+            $warnings[] = ['field' => 'role_start_date', 'message' => 'Role start date is before the hire date'];
         }
         if ($n['status'] === 'terminated' && $n['termination_date'] === null) {
             $warnings[] = ['field' => 'termination_date', 'message' => 'Status is terminated but there is no termination date'];
@@ -203,20 +251,19 @@ final class EmployeeImportPlanner
             $n['status'] = 'terminated';
         }
 
-        $salary = $value('base_salary');
-        try {
-            $n['base_salary'] = $salary === null ? null : MoneyParser::parse($salary);
-            if ($n['base_salary'] !== null && BigDecimal::of($n['base_salary'])->isLessThanOrEqualTo(0)) {
-                $errors[] = ['field' => 'base_salary', 'message' => 'Base salary must be more than zero'];
-                $n['base_salary'] = null;
-            } elseif ($n['base_salary'] !== null && BigDecimal::of($n['base_salary'])->isGreaterThan('9999999999999')) {
-                $errors[] = ['field' => 'base_salary', 'message' => 'Base salary is too large'];
-                $n['base_salary'] = null;
+        $n['base_salary'] = $parse('base_salary', function (string $v): string {
+            $amount = MoneyParser::parse($v);
+            if (BigDecimal::of($amount)->isLessThanOrEqualTo(0)) {
+                throw new InvalidValue('must be more than zero');
             }
-        } catch (InvalidValue $e) {
-            $errors[] = ['field' => 'base_salary', 'message' => 'Base salary: '.$e->getMessage()];
-            $n['base_salary'] = null;
-        }
+            if (BigDecimal::of($amount)->isGreaterThan('9999999999999')) {
+                throw new InvalidValue('is too large');
+            }
+
+            return $amount;
+        });
+
+        $n['variable_target_percent'] = $parse('variable_target_percent', fn ($v) => PercentParser::parse($v));
 
         $currency = $value('currency');
         if ($currency !== null) {
@@ -227,6 +274,29 @@ final class EmployeeImportPlanner
             }
         }
         $n['currency'] = $currency;
+
+        // Extra columns the user chose to keep.
+        $n['custom'] = [];
+        $n['allowances'] = [];
+        foreach ($extras as $header => $kind) {
+            $v = $row->raw[$header] ?? null;
+            if ($v === null) {
+                continue;
+            }
+            if ($kind === 'custom') {
+                $n['custom'][$header] = mb_substr($v, 0, 500);
+            } elseif ($kind === 'allowance') {
+                try {
+                    $amount = MoneyParser::parse($v);
+                    if (BigDecimal::of($amount)->isNegative()) {
+                        throw new InvalidValue('cannot be negative');
+                    }
+                    $n['allowances'][$header] = $amount;
+                } catch (InvalidValue $e) {
+                    $errors[] = ['field' => null, 'message' => "{$header}: ".$e->getMessage()];
+                }
+            }
+        }
 
         $row->normalized = $n;
         $row->errors = $errors;
@@ -308,12 +378,10 @@ final class EmployeeImportPlanner
     }
 
     /**
-     * Manager must exist (in the file without errors, or already imported), must not be
-     * the employee themself, and the reporting chain must not loop.
-     *
      * @param  Collection<int, ImportRow>  $rows
+     * @return array<string, ImportRow> lowercased employee code => first row with it
      */
-    private function checkManagers(Collection $rows): void
+    private function rowsByCode(Collection $rows): array
     {
         $fileRows = [];
         foreach ($rows as $row) {
@@ -322,6 +390,19 @@ final class EmployeeImportPlanner
                 $fileRows[mb_strtolower((string) $code)] ??= $row;
             }
         }
+
+        return $fileRows;
+    }
+
+    /**
+     * Manager must exist (in the file without errors, or already imported), must not be
+     * the employee themself, and the reporting chain must not loop.
+     *
+     * @param  Collection<int, ImportRow>  $rows
+     */
+    private function checkManagers(Collection $rows): void
+    {
+        $fileRows = $this->rowsByCode($rows);
 
         // Final reporting lines after this import: database first, file overrides.
         $managerOf = [];
@@ -381,7 +462,37 @@ final class EmployeeImportPlanner
         }
     }
 
-    private function decide(ImportRow $row, Tenant $tenant, CarbonImmutable $defaultSalaryDate): void
+    /**
+     * Approvers must exist (in this file or already imported) and cannot be the employee.
+     *
+     * @param  Collection<int, ImportRow>  $rows
+     */
+    private function checkApprovers(Collection $rows): void
+    {
+        $fileRows = $this->rowsByCode($rows);
+
+        foreach ($rows as $row) {
+            $code = mb_strtolower((string) ($row->normalized['employee_code'] ?? ''));
+
+            foreach (self::APPROVER_FIELDS as $field) {
+                $approver = $row->normalized[$field] ?? null;
+                if ($approver === null) {
+                    continue;
+                }
+
+                $key = mb_strtolower((string) $approver);
+                $label = EmployeeFields::label($field);
+
+                if ($key === $code) {
+                    $this->addError($row, $field, "{$label}: an employee cannot approve their own pay");
+                } elseif (! isset($fileRows[$key]) && ! isset($this->existingByCode[$key])) {
+                    $this->addError($row, $field, "{$label} \"{$approver}\" was not found in this file or among existing employees");
+                }
+            }
+        }
+    }
+
+    private function decide(ImportRow $row, Tenant $tenant, CarbonImmutable $defaultPayDate): void
     {
         if ($row->errors !== []) {
             $row->action = RowAction::Skip;
@@ -391,17 +502,98 @@ final class EmployeeImportPlanner
 
         $n = $row->normalized;
         $existing = $this->existingByCode[mb_strtolower((string) $n['employee_code'])] ?? null;
+        $current = $existing?->currentCompensation;
+        $changes = $existing ? $this->diff($existing, $n) : [];
 
-        // Salary: currency defaults to location, then company. Effective date never before hire.
-        if ($n['base_salary'] !== null) {
-            $n['currency'] ??= $this->locationCurrency($n['location'] ?? null, $existing) ?? $tenant->default_currency;
+        // ---- Pay: base salary, variable %, allowances --------------------------------
+        $hasPay = $n['base_salary'] !== null || $n['variable_target_percent'] !== null || $n['allowances'] !== [];
+
+        if ($hasPay) {
+            $n['currency'] ??= $current->currency
+                ?? $this->locationCurrency($n['location'] ?? null, $existing)
+                ?? $tenant->default_currency;
+
             $hire = $n['hire_date'] ?? $existing?->hire_date->toDateString();
-            $from = $n['salary_effective_date'] ?? $defaultSalaryDate->toDateString();
-            if ($hire !== null && $from < $hire) {
-                $from = $hire;
-            }
-            $n['salary_effective_date'] = $from;
+            $from = $n['salary_effective_date'] ?? $defaultPayDate->toDateString();
+            $n['pay_from'] = $hire !== null && $from < $hire ? $hire : $from;
         }
+
+        if ($n['base_salary'] !== null || $n['variable_target_percent'] !== null) {
+            $base = $n['base_salary'] ?? ($current ? (string) BigDecimal::of($current->base_salary)->toScale(2) : null);
+
+            if ($base === null) {
+                $this->skip($row, 'variable_target_percent', 'Variable pay % needs a base salary');
+
+                return;
+            }
+
+            $variable = $n['variable_target_percent'] ?? $current?->variable_target_percent;
+            $variable = $variable === null ? null : (string) BigDecimal::of($variable)->toScale(2);
+            $oldBase = $current ? BigDecimal::of($current->base_salary)->toScale(2).' '.$current->currency : null;
+            $oldVariable = $current?->variable_target_percent === null ? null : (string) BigDecimal::of($current->variable_target_percent)->toScale(2);
+            $newBase = $base.' '.$n['currency'];
+
+            if ($oldBase !== $newBase || $oldVariable !== $variable) {
+                if ($current !== null && $n['pay_from'] <= $current->effective_from->toDateString()) {
+                    $this->skip($row, 'salary_effective_date', 'New pay must start after the current pay\'s start date ('.$current->effective_from->toDateString().')');
+
+                    return;
+                }
+                $n['package'] = ['base' => $base, 'currency' => $n['currency'], 'variable' => $variable];
+                if ($existing !== null) {
+                    if ($oldBase !== $newBase) {
+                        $changes['base_salary'] = [$oldBase, $newBase];
+                    }
+                    if ($oldVariable !== $variable) {
+                        $changes['variable_target_percent'] = [$oldVariable, $variable];
+                    }
+                }
+            }
+        }
+
+        $n['allowance_writes'] = [];
+        if ($n['allowances'] !== []) {
+            $currentAllowances = $existing?->currentPayComponents
+                ->keyBy(fn (EmployeePayComponent $c) => mb_strtolower($c->name)) ?? collect();
+
+            foreach ($n['allowances'] as $name => $amount) {
+                /** @var EmployeePayComponent|null $old */
+                $old = $currentAllowances->get(mb_strtolower($name));
+                $oldText = $old ? BigDecimal::of($old->amount)->toScale(2).' '.$old->currency : null;
+                $newText = $amount.' '.$n['currency'];
+
+                if ($oldText === $newText) {
+                    continue;
+                }
+                if ($old !== null && $n['pay_from'] <= $old->effective_from->toDateString()) {
+                    $this->skip($row, null, "{$name}: the new amount must start after the current one ({$old->effective_from->toDateString()})");
+
+                    return;
+                }
+                $n['allowance_writes'][] = $name;
+                if ($existing !== null) {
+                    $changes["allowance:{$name}"] = [$oldText, $newText];
+                }
+            }
+        }
+
+        // ---- Custom fields and rating ---------------------------------------------------
+        if ($existing !== null) {
+            foreach ($n['custom'] as $key => $v) {
+                $old = $existing->custom_fields[$key] ?? null;
+                if ((string) $old !== (string) $v) {
+                    $changes["custom:{$key}"] = [$old, $v];
+                }
+            }
+
+            if ($n['performance_rating'] !== null) {
+                $old = $this->existingRatings[$existing->id] ?? null;
+                if ($old !== $n['performance_rating']) {
+                    $changes['performance_rating'] = [$old, $n['performance_rating']];
+                }
+            }
+        }
+
         $row->normalized = $n;
 
         if ($existing === null) {
@@ -410,29 +602,11 @@ final class EmployeeImportPlanner
             return;
         }
 
-        $row->employee_id = $existing->id;
-        $changes = $this->diff($existing, $n);
-
-        if ($n['base_salary'] !== null) {
-            $current = $existing->currentCompensation;
-            $new = $n['base_salary'].' '.$n['currency'];
-            $old = $current ? BigDecimal::of($current->base_salary)->toScale(2).' '.$current->currency : null;
-
-            if ($old !== $new) {
-                if ($current !== null && $n['salary_effective_date'] <= $current->effective_from->toDateString()) {
-                    $this->addError($row, 'salary_effective_date', 'The new salary must start after the current salary\'s start date ('.$current->effective_from->toDateString().')');
-                    $row->action = RowAction::Skip;
-
-                    return;
-                }
-                $changes['base_salary'] = [$old, $new];
-            }
-        }
-
         if ($existing->trashed()) {
             $changes['restored'] = [null, 'yes'];
         }
 
+        $row->employee_id = $existing->id;
         $row->changes = $changes;
         $row->action = $changes === [] ? RowAction::Unchanged : RowAction::Update;
     }
@@ -449,19 +623,33 @@ final class EmployeeImportPlanner
             'first_name' => $e->first_name,
             'last_name' => $e->last_name,
             'email' => $e->email,
+            'gender' => $e->gender?->value,
             'job_title' => $e->job_title,
-            'department' => $e->department?->name,
-            'location' => $e->location?->name,
+            'employee_role' => $e->employee_role,
             'job_family' => $e->jobFamily?->name,
+            'sub_function' => $e->sub_function,
             'job_level' => $e->jobLevel?->code,
-            'manager_code' => $e->manager?->employee_code,
+            'grade' => $e->grade?->code,
             'employment_type' => $e->employment_type->value,
+            'employee_group' => $e->employee_group,
             'status' => $e->status->value,
             'hire_date' => $e->hire_date->toDateString(),
+            'role_start_date' => $e->role_start_date?->toDateString(),
             'termination_date' => $e->termination_date?->toDateString(),
+            'business_unit' => $e->businessUnit?->name,
+            'division' => $e->division?->name,
+            'department' => $e->department?->name,
+            'cost_center' => $e->costCenter?->name,
+            'location' => $e->location?->name,
+            'city' => $e->city,
+            'country' => $e->country_code,
+            'manager_code' => $e->manager?->employee_code,
+            'approver_1_code' => $e->approver1?->employee_code,
+            'approver_2_code' => $e->approver2?->employee_code,
+            'approver_3_code' => $e->approver3?->employee_code,
         ];
 
-        $caseInsensitive = ['email', 'department', 'location', 'job_family', 'job_level', 'manager_code'];
+        $caseSensitive = ['first_name', 'last_name', 'job_title', 'employee_role', 'sub_function', 'employee_group', 'city'];
         $changes = [];
 
         foreach ($current as $field => $old) {
@@ -470,9 +658,9 @@ final class EmployeeImportPlanner
                 continue;
             }
 
-            $same = in_array($field, $caseInsensitive, true)
-                ? mb_strtolower((string) $old) === mb_strtolower((string) $new)
-                : (string) $old === (string) $new;
+            $same = in_array($field, $caseSensitive, true)
+                ? (string) $old === (string) $new
+                : mb_strtolower((string) $old) === mb_strtolower((string) $new);
 
             if (! $same) {
                 $changes[$field] = [$old, $new];
@@ -496,6 +684,13 @@ final class EmployeeImportPlanner
         }
 
         return $this->locationCurrencies[$key];
+    }
+
+    private function skip(ImportRow $row, ?string $field, string $message): void
+    {
+        $this->addError($row, $field, $message);
+        $row->action = RowAction::Skip;
+        $row->changes = [];
     }
 
     private function addError(ImportRow $row, ?string $field, string $message): void

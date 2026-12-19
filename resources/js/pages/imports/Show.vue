@@ -28,6 +28,8 @@ import type {
     Paginated,
 } from '@/types';
 
+type ExtraKind = 'ignore' | 'custom' | 'allowance';
+
 type Batch = ImportBatchSummary & {
     headers: string[];
     mapping: Record<string, string | null>;
@@ -35,6 +37,8 @@ type Batch = ImportBatchSummary & {
         date_order: string;
         auto_create: boolean;
         salary_effective_date: string;
+        rating_period?: string;
+        extras?: Record<string, ExtraKind>;
     };
     summary: {
         new_reference?: Record<string, string[]>;
@@ -88,12 +92,41 @@ const mapping = reactive<Record<string, string>>(
         props.fields.map((f) => [f.key, props.batch.mapping[f.key] ?? '']),
     ),
 );
-const options = reactive({ ...props.batch.options });
+const options = reactive({
+    date_order: props.batch.options.date_order,
+    auto_create: props.batch.options.auto_create,
+    salary_effective_date: props.batch.options.salary_effective_date,
+    rating_period:
+        props.batch.options.rating_period ?? String(new Date().getFullYear()),
+});
 const submitting = ref(false);
+
+// Fields grouped by section for the matching form.
+const sections = computed(() => {
+    const groups = new Map<string, ImportField[]>();
+    for (const field of props.fields) {
+        groups.set(field.section, [
+            ...(groups.get(field.section) ?? []),
+            field,
+        ]);
+    }
+
+    return [...groups.entries()];
+});
 
 const usedHeaders = computed(() => Object.values(mapping).filter((h) => h));
 const unmappedHeaders = computed(() =>
     props.batch.headers.filter((h) => !usedHeaders.value.includes(h)),
+);
+
+// What to do with columns that are not matched to a field.
+const extras = reactive<Record<string, ExtraKind>>(
+    Object.fromEntries(
+        props.batch.headers.map((h) => [
+            h,
+            props.batch.options.extras?.[h] ?? 'ignore',
+        ]),
+    ),
 );
 
 function submitMapping() {
@@ -104,7 +137,13 @@ function submitMapping() {
             mapping: Object.fromEntries(
                 Object.entries(mapping).map(([k, v]) => [k, v || null]),
             ),
-            options,
+            options: {
+                ...options,
+                extras: unmappedHeaders.value.map((header) => ({
+                    header,
+                    kind: extras[header] ?? 'ignore',
+                })),
+            },
         },
         {
             preserveScroll: true,
@@ -115,16 +154,29 @@ function submitMapping() {
 }
 
 // ----- Step 3: preview / result -----------------------------------------------
-const fieldLabel = (key: string): string =>
-    key === 'restored'
-        ? 'Restored'
-        : (props.fields.find((f) => f.key === key)?.label ?? key);
+function fieldLabel(key: string): string {
+    if (key === 'restored') {
+        return 'Restored';
+    }
+    if (key.startsWith('allowance:')) {
+        return `${key.slice(10)} (allowance)`;
+    }
+    if (key.startsWith('custom:')) {
+        return key.slice(7);
+    }
+
+    return props.fields.find((f) => f.key === key)?.label ?? key;
+}
 
 const referenceLabels: Record<string, string> = {
     department: 'Departments',
     location: 'Locations',
     job_family: 'Job families',
     job_level: 'Job levels',
+    grade: 'Grades',
+    business_unit: 'Business units',
+    division: 'Divisions',
+    cost_center: 'Cost centers',
 };
 const newReference = computed(() =>
     Object.entries(props.batch.summary.new_reference ?? {}).filter(
@@ -281,9 +333,18 @@ function cancel() {
                     <p class="border-b px-4 py-2 text-sm font-medium">
                         Match your columns
                     </p>
-                    <div class="divide-y">
+                    <div
+                        v-for="[section, sectionFields] in sections"
+                        :key="section"
+                        class="divide-y"
+                    >
+                        <p
+                            class="bg-muted/50 px-4 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                        >
+                            {{ section }}
+                        </p>
                         <div
-                            v-for="field in fields"
+                            v-for="field in sectionFields"
                             :key="field.key"
                             class="grid items-center gap-2 px-4 py-2 sm:grid-cols-2"
                         >
@@ -358,20 +419,61 @@ function cancel() {
                                 class="mt-1"
                             />
                             <span
-                                >Create departments, locations, job families and
-                                levels that don't exist yet</span
+                                >Create departments, grades, business units and
+                                other values that don't exist yet</span
                             >
                         </label>
+                        <div
+                            v-if="mapping.performance_rating"
+                            class="grid gap-2"
+                        >
+                            <Label for="rating_period"
+                                >Ratings are for period</Label
+                            >
+                            <Input
+                                id="rating_period"
+                                v-model="options.rating_period"
+                                placeholder="e.g. 2025 or FY24-25"
+                                maxlength="20"
+                            />
+                        </div>
                     </div>
 
                     <div
                         v-if="unmappedHeaders.length"
-                        class="rounded-lg border p-4 text-sm"
+                        class="flex flex-col gap-3 rounded-lg border p-4 text-sm"
                     >
-                        <p class="font-medium">Columns that will be ignored</p>
-                        <p class="mt-1 text-muted-foreground">
-                            {{ unmappedHeaders.join(', ') }}
-                        </p>
+                        <div>
+                            <p class="font-medium">
+                                Other columns in your file
+                            </p>
+                            <p class="text-xs text-muted-foreground">
+                                Keep extra information as a custom field, or
+                                annual amounts as an allowance.
+                            </p>
+                        </div>
+                        <div
+                            v-for="header in unmappedHeaders"
+                            :key="header"
+                            class="grid grid-cols-2 items-center gap-2"
+                        >
+                            <Label
+                                :for="`extra-${header}`"
+                                class="truncate"
+                                :title="header"
+                                >{{ header }}</Label
+                            >
+                            <NativeSelect
+                                :id="`extra-${header}`"
+                                v-model="extras[header]"
+                            >
+                                <option value="ignore">Ignore</option>
+                                <option value="custom">Custom field</option>
+                                <option value="allowance">
+                                    Allowance (annual)
+                                </option>
+                            </NativeSelect>
+                        </div>
                     </div>
 
                     <InputError :message="pageErrors.mapping" />

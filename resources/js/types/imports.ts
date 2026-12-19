@@ -25,6 +25,7 @@ export type ImportBatchSummary = {
 
 export type ImportField = {
     key: string;
+    section: string;
     label: string;
     required: boolean;
     help: string;

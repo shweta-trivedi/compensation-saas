@@ -67,6 +67,7 @@ final class Roles
             'employees.view',
             'employees.manage',
             'employees.import',
+            'employees.view-sensitive',
             'salaries.view',
             'bands.manage',
             'cycles.manage',
@@ -92,7 +93,7 @@ final class Roles
         return [
             self::ORG_ADMIN => self::permissions(),
             self::HR_ADMIN => [
-                'users.view', 'employees.view', 'employees.manage', 'employees.import', 'salaries.view',
+                'users.view', 'employees.view', 'employees.manage', 'employees.import', 'employees.view-sensitive', 'salaries.view',
                 'bands.manage', 'cycles.manage', 'cycles.approve-hr', 'budgets.view',
                 'promotions.nominate', 'promotions.approve-hr', 'reports.view',
             ],

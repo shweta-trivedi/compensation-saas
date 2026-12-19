@@ -4,6 +4,7 @@ namespace App\Domain\Imports\Parsing;
 
 use App\Domain\Employees\EmployeeStatus;
 use App\Domain\Employees\EmploymentType;
+use App\Domain\Employees\Gender;
 
 /**
  * Maps free-text values like "Full Time", "FT", "Permanent", "Resigned" onto our fixed choices.
@@ -23,6 +24,22 @@ final class ChoiceParser
         'on_leave' => ['onleave', 'leave', 'loa', 'leaveofabsence', 'maternityleave', 'paternityleave', 'sabbatical', 'inactive'],
         'terminated' => ['terminated', 'resigned', 'left', 'exited', 'inactiveterminated', 'separated', 'retired', 'former', 'dismissed', 'fired'],
     ];
+
+    /** @var array<string, list<string>> */
+    private const GENDERS = [
+        'female' => ['f', 'woman', 'w'],
+        'male' => ['m', 'man'],
+        'non_binary' => ['nonbinary', 'nb', 'x', 'other', 'diverse', 'genderqueer'],
+        'undisclosed' => ['u', 'unknown', 'notdisclosed', 'prefernottosay', 'prefernottoanswer', 'declined', 'na', 'notspecified'],
+    ];
+
+    /**
+     * @throws InvalidValue
+     */
+    public static function gender(string $value): Gender
+    {
+        return Gender::from(self::match($value, self::GENDERS, 'gender'));
+    }
 
     /**
      * @throws InvalidValue

@@ -17,6 +17,10 @@ const props = defineProps<{
     locations: Item[];
     jobFamilies: Item[];
     jobLevels: Item[];
+    grades: Item[];
+    businessUnits: Item[];
+    divisions: Item[];
+    costCenters: Item[];
 }>();
 
 defineOptions({
@@ -24,10 +28,14 @@ defineOptions({
 });
 
 const sections = [
+    { title: 'Business units', items: props.businessUnits },
+    { title: 'Divisions', items: props.divisions },
     { title: 'Departments', items: props.departments },
+    { title: 'Cost centers', items: props.costCenters },
     { title: 'Locations', items: props.locations },
     { title: 'Job families', items: props.jobFamilies },
     { title: 'Job levels', items: props.jobLevels },
+    { title: 'Grades', items: props.grades },
 ];
 
 const label = (item: Item): string =>
@@ -42,7 +50,7 @@ const label = (item: Item): string =>
     <div class="flex flex-col gap-6 p-4">
         <Heading
             title="Organization"
-            description="Departments, locations, job families and levels. New ones are added automatically by employee imports."
+            description="Business units, divisions, departments, cost centers, locations, job families, levels and grades. New ones are added automatically by employee imports."
         />
 
         <div class="grid gap-4 md:grid-cols-2">
