@@ -19,6 +19,7 @@ class SetCurrentTenant
     /** Pages that only make sense inside a company. */
     private const COMPANY_ROUTES = [
         'dashboard', 'employees.*', 'imports.*', 'organization.*', 'users.*', 'company.*',
+        'bands.*', 'rates.*', 'ratings.*', 'cycles.*', 'worksheet.*',
         'invitations.store', 'invitations.destroy',
     ];
 

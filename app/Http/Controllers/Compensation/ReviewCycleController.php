@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Compensation;
 
 use App\Domain\Compensation\Cycles\BudgetReport;
+use App\Domain\Compensation\Cycles\CloseCycle;
 use App\Domain\Compensation\Cycles\CycleStatus;
 use App\Domain\Compensation\Cycles\MeritGrid;
 use App\Domain\Compensation\Cycles\ParticipantSync;
@@ -286,6 +287,15 @@ class ReviewCycleController extends Controller
         $this->log($cycle, 'refreshed', $result);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Participants refreshed: {$result['added']} added, {$result['updated']} updated, {$result['removed']} removed, {$result['kept']} kept (already worked on)."]);
+
+        return back();
+    }
+
+    public function close(Request $request, ReviewCycle $cycle, CloseCycle $closer): RedirectResponse
+    {
+        $result = $closer->close($cycle, $request->user()?->id);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Cycle closed. {$result['applied']} salary changes written, {$result['promotions']} grade changes."]);
 
         return back();
     }

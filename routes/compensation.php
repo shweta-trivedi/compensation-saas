@@ -4,6 +4,7 @@ use App\Http\Controllers\Compensation\ExchangeRateController;
 use App\Http\Controllers\Compensation\RatingScaleController;
 use App\Http\Controllers\Compensation\ReviewCycleController;
 use App\Http\Controllers\Compensation\SalaryBandController;
+use App\Http\Controllers\Compensation\WorksheetController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('compensation')->group(function () {
@@ -39,5 +40,18 @@ Route::middleware(['auth', 'verified', 'can:cycles.manage'])->prefix('compensati
     Route::put('cycles/{cycle}/budget', [ReviewCycleController::class, 'saveBudget'])->name('cycles.budget');
     Route::post('cycles/{cycle}/launch', [ReviewCycleController::class, 'launch'])->name('cycles.launch');
     Route::post('cycles/{cycle}/refresh', [ReviewCycleController::class, 'refresh'])->name('cycles.refresh');
+    Route::post('cycles/{cycle}/close', [ReviewCycleController::class, 'close'])->name('cycles.close');
     Route::delete('cycles/{cycle}', [ReviewCycleController::class, 'destroy'])->name('cycles.destroy');
+});
+
+// Worksheet: who may see or change a row is decided per row (WorksheetAccess), not by one permission.
+Route::middleware(['auth', 'verified'])->prefix('compensation/worksheet')->name('worksheet.')->group(function () {
+    Route::get('/', [WorksheetController::class, 'index'])->name('index');
+    Route::get('{cycle}', [WorksheetController::class, 'show'])->name('show');
+    Route::put('{cycle}/rows/{participant}', [WorksheetController::class, 'save'])->name('save');
+    Route::post('{cycle}/submit', [WorksheetController::class, 'submit'])->name('submit');
+    Route::post('{cycle}/approve', [WorksheetController::class, 'approve'])->name('approve');
+    Route::post('{cycle}/send-back', [WorksheetController::class, 'sendBack'])->name('send-back');
+    Route::get('{cycle}/export', [WorksheetController::class, 'export'])->name('export');
+    Route::post('{cycle}/upload', [WorksheetController::class, 'upload'])->middleware('throttle:20,1')->name('upload');
 });

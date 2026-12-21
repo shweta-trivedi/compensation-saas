@@ -15,6 +15,7 @@ import { positionClass } from '@/lib/bands';
 import { formatMoney } from '@/lib/imports';
 import {
     budget as budgetRoute,
+    close as closeRoute,
     destroy,
     grid as gridRoute,
     index,
@@ -24,6 +25,7 @@ import {
     update,
 } from '@/routes/cycles';
 import { index as ratingsIndex } from '@/routes/ratings';
+import { show as worksheetShow } from '@/routes/worksheet';
 import type { Paginated } from '@/types';
 
 type Tab = 'settings' | 'grid' | 'participants' | 'budget' | 'history';
@@ -172,6 +174,22 @@ function doLaunch(): void {
 function doRefresh(): void {
     router.post(refresh.url(props.cycle.id), {}, withBusy);
 }
+
+function doClose(): void {
+    if (
+        confirm(
+            `Close “${props.cycle.name}”? Approved increases become new salaries from ${props.cycle.effective_date}. This cannot be undone.`,
+        )
+    ) {
+        router.post(closeRoute.url(props.cycle.id), {}, withBusy);
+    }
+}
+
+const closeErrors = computed(() =>
+    Object.entries(errors.value)
+        .filter(([k]) => k === 'close' || k.startsWith('close.'))
+        .map(([, v]) => v),
+);
 
 function doDelete(): void {
     if (confirm(`Delete the draft “${props.cycle.name}”?`)) {
@@ -429,9 +447,36 @@ const actionLabel: Record<string, string> = {
                     <Spinner v-if="busy" /><RefreshCw v-else class="size-4" />
                     Refresh participants
                 </Button>
+                <Button
+                    v-if="cycle.status !== 'draft'"
+                    variant="outline"
+                    as-child
+                >
+                    <Link
+                        :href="
+                            worksheetShow.url(cycle.id, {
+                                query: { view: 'all' },
+                            })
+                        "
+                        >Open worksheet</Link
+                    >
+                </Button>
+                <Button
+                    v-if="cycle.status === 'open'"
+                    :disabled="busy"
+                    @click="doClose"
+                >
+                    Close cycle
+                </Button>
             </div>
         </div>
         <InputError :message="errors.launch" />
+        <ul
+            v-if="closeErrors.length"
+            class="list-disc rounded-lg border border-destructive/40 p-3 pl-8 text-sm text-destructive"
+        >
+            <li v-for="(m, i) in closeErrors" :key="i">{{ m }}</li>
+        </ul>
 
         <div
             class="flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-lg border p-4 text-sm"

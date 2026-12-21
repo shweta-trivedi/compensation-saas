@@ -169,13 +169,13 @@ class CycleSetupTest extends TestCase
         CycleParticipant::query()->where('employee_id', $usd->id)->update(['merit_amount' => '2000', 'lump_sum_amount' => '500', 'promotion_amount' => '1000']);
 
         // Base: 100,000 + 50,000 × 85 = 4,350,000 INR. Merit 4% = 174,000.00; promotion 1% = 43,500.00
-        // Spent: merit 4,000 + 2,500 × 85 = 216,500.00; promotion 1,000 × 85 = 85,000.00
+        // Spent: merit 4,000 + 2,000 × 85 = 174,000.00 (the 500 lump sum is part of the 2,000); promotion 1,000 × 85 = 85,000.00
         $report = new BudgetReport($cycle);
         $row = $report->forManager($manager->id);
         $this->assertSame('4350000.00', $row['base']);
         $this->assertSame('174000.00', $row['merit']['budget']);
         $this->assertSame('43500.00', $row['promotion']['budget']);
-        $this->assertSame('216500.00', $row['merit']['spent']);
+        $this->assertSame('174000.00', $row['merit']['spent']);
         $this->assertSame('85000.00', $row['promotion']['spent']);
 
         // The senior manager has no direct participants but sees the roll-up.

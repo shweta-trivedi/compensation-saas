@@ -75,6 +75,21 @@ final class PayStructure
             ?? 'No band for '.($employee->grade->code ?? 'this grade')." in {$country}";
     }
 
+    /**
+     * The band for a grade in a country, preferring the job family's own band.
+     */
+    public function bandForGrade(int $gradeId, string $country, ?int $familyId = null): ?SalaryBand
+    {
+        return ($familyId !== null ? ($this->bands[$this->key($gradeId, $country, $familyId)] ?? null) : null)
+            ?? $this->bands[$this->key($gradeId, $country, null)]
+            ?? null;
+    }
+
+    public function converter(): CurrencyConverter
+    {
+        return $this->converter;
+    }
+
     public function position(string $salary, string $currency, SalaryBand $band): BandPosition
     {
         $converted = $this->converter->convert($salary, $currency, $band->currency);

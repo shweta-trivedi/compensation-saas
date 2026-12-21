@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     Building2,
     CalendarRange,
+    ClipboardList,
     ChartNoAxesColumn,
     Coins,
     FileUp,
@@ -36,6 +37,7 @@ import { index as organizationIndex } from '@/routes/organization';
 import { index as ratesIndex } from '@/routes/rates';
 import { index as ratingsIndex } from '@/routes/ratings';
 import { index as usersIndex } from '@/routes/users';
+import { index as worksheetIndex } from '@/routes/worksheet';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -54,6 +56,18 @@ const mainNavItems = computed<NavItem[]>(() => [
                   title: 'Organization',
                   href: organizationIndex(),
                   icon: Building2,
+              },
+          ]
+        : []),
+    ...(can('worksheets.edit-own-team') ||
+    can('cycles.manage') ||
+    can('cycles.approve-hr') ||
+    can('cycles.approve-finance')
+        ? [
+              {
+                  title: 'Worksheet',
+                  href: worksheetIndex(),
+                  icon: ClipboardList,
               },
           ]
         : []),

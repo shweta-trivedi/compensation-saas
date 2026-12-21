@@ -14,7 +14,7 @@ use Brick\Math\RoundingMode;
  *
  *   computed budget = Σ eligible direct reports' base (company currency) × pool %   (2 decimals)
  *   budget          = HR override, or the computed budget
- *   spent (merit)   = Σ (merit amount + lump sum) × rate
+ *   spent (merit)   = Σ merit amount (incl. any part paid as lump sum) × rate
  *   spent (promo)   = Σ (promotion amount + market adjustment) × rate
  *   roll-up         = own + every manager below in the reporting tree
  */
@@ -41,7 +41,7 @@ final class BudgetReport
         CycleParticipant::query()
             ->where('review_cycle_id', $this->cycle->id)
             ->where('eligible', true)
-            ->get(['manager_employee_id', 'base_salary', 'fx_rate', 'merit_amount', 'lump_sum_amount', 'promotion_amount', 'adjustment_amount'])
+            ->get(['manager_employee_id', 'base_salary', 'fx_rate', 'merit_amount', 'promotion_amount', 'adjustment_amount'])
             ->each(function (CycleParticipant $p) use (&$own, $zero): void {
                 $key = $p->manager_employee_id === null ? 'none' : (string) $p->manager_employee_id;
                 $own[$key] ??= ['people' => 0, 'base' => $zero, 'merit_spent' => $zero, 'promotion_spent' => $zero];
@@ -57,7 +57,7 @@ final class BudgetReport
                 $amount = fn (?string ...$values): BigDecimal => array_reduce($values, fn (BigDecimal $sum, ?string $v) => $sum->plus($v ?? '0'), $zero)->multipliedBy($rate);
 
                 $own[$key]['base'] = $own[$key]['base']->plus($amount($p->base_salary));
-                $own[$key]['merit_spent'] = $own[$key]['merit_spent']->plus($amount($p->merit_amount, $p->lump_sum_amount));
+                $own[$key]['merit_spent'] = $own[$key]['merit_spent']->plus($amount($p->merit_amount));
                 $own[$key]['promotion_spent'] = $own[$key]['promotion_spent']->plus($amount($p->promotion_amount, $p->adjustment_amount));
             });
 
