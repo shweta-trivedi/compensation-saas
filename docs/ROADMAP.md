@@ -134,23 +134,23 @@ Spec: [specs/P1.5-employee-profile.md](specs/P1.5-employee-profile.md). Added af
 
 ## Phase 2 — Compensation Engine (Weeks 7–12)
 
-| ID   | Task                                                                                                     | Est. h | Status |
-| ---- | -------------------------------------------------------------------------------------------------------- | ------ | ------ |
-| C-01 | Salary bands per grade × country (+ optional job family; min/mid/max, currency), versioned by date | 10     | ✅ Done |
+| ID   | Task                                                                                                     | Est. h | Status  |
+| ---- | -------------------------------------------------------------------------------------------------------- | ------ | ------- |
+| C-01 | Salary bands per grade × country (+ optional job family; min/mid/max, currency), versioned by date       | 10     | ✅ Done |
 | C-02 | Compa-ratio & band penetration calculations (decimal-safe service + tests)                               | 8      | ✅ Done |
 | C-03 | Currency conversion table (manual rates first)                                                           | 4      | ✅ Done |
-| C-04 | Compensation cycles: create, eligibility rules (hire-date cutoff, status), open/close                    | 12     | ☐      |
-| C-05 | Merit matrix (performance rating × compa-ratio → % guideline)                                            | 8      | ☐      |
-| C-06 | Budgets: overall → department → manager allocation                                                       | 10     | ☐      |
-| C-07 | Manager worksheet (spreadsheet-like grid: % or fixed increase, bonus, one-time award, live budget meter) | 24     | ☐      |
-| C-08 | Policy checks: above band max, over budget, outside guideline → justification required                   | 6      | ☐      |
-| C-09 | Approval workflow engine (configurable steps: Manager → HR → Finance), reusable for promotions           | 16     | ☐      |
-| C-10 | Budget scenario simulator ("what if 7% across Engineering?")                                             | 12     | ☐      |
-| C-11 | Off-cycle adjustments                                                                                    | 6      | ☐      |
-| C-12 | On cycle close: write approved changes to salary history (effective date)                                | 6      | ☐      |
-| C-13 | Compensation letters (templates + PDF, bulk generate)                                                    | 10     | ☐      |
-| C-14 | Reports & exports: increase distribution, budget utilisation, band penetration (Excel/CSV/PDF)           | 12     | ☐      |
-| C-15 | Calculation test suite with independently verified expected values                                       | 10     | ☐      |
+| C-04 | Compensation cycles: create, eligibility rules (hire-date cutoff, status), open/close                    | 12     | ✅ Done |
+| C-05 | Merit matrix (performance rating × compa-ratio → % guideline)                                            | 8      | ✅ Done |
+| C-06 | Budgets: overall → department → manager allocation                                                       | 10     | ✅ Done |
+| C-07 | Manager worksheet (spreadsheet-like grid: % or fixed increase, bonus, one-time award, live budget meter) | 24     | ☐       |
+| C-08 | Policy checks: above band max, over budget, outside guideline → justification required                   | 6      | ☐       |
+| C-09 | Approval workflow engine (configurable steps: Manager → HR → Finance), reusable for promotions           | 16     | ☐       |
+| C-10 | Budget scenario simulator ("what if 7% across Engineering?")                                             | 12     | ☐       |
+| C-11 | Off-cycle adjustments                                                                                    | 6      | ☐       |
+| C-12 | On cycle close: write approved changes to salary history (effective date)                                | 6      | ☐       |
+| C-13 | Compensation letters (templates + PDF, bulk generate)                                                    | 10     | ☐       |
+| C-14 | Reports & exports: increase distribution, budget utilisation, band penetration (Excel/CSV/PDF)           | 12     | ☐       |
+| C-15 | Calculation test suite with independently verified expected values                                       | 10     | ☐       |
 
 ---
 

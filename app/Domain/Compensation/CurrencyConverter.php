@@ -67,6 +67,14 @@ final class CurrencyConverter
         return null;
     }
 
+    /**
+     * How many company-currency units one unit of the currency is worth, or null without a rate.
+     */
+    public function rateToCompany(string $currency): ?string
+    {
+        return isset($this->rates[$currency]) ? (string) $this->rates[$currency] : null;
+    }
+
     public function companyCurrency(): string
     {
         return $this->companyCurrency;

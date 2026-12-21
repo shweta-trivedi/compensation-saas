@@ -2,11 +2,13 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Building2,
+    CalendarRange,
     ChartNoAxesColumn,
     Coins,
     FileUp,
     LayoutGrid,
     ShieldCheck,
+    Star,
     UserRound,
     Users,
 } from '@lucide/vue';
@@ -27,10 +29,12 @@ import {
 import { useCan } from '@/composables/useCan';
 import { dashboard } from '@/routes';
 import { index as bandsIndex } from '@/routes/bands';
+import { index as cyclesIndex } from '@/routes/cycles';
 import { index as employeesIndex } from '@/routes/employees';
 import { index as importsIndex } from '@/routes/imports';
 import { index as organizationIndex } from '@/routes/organization';
 import { index as ratesIndex } from '@/routes/rates';
+import { index as ratingsIndex } from '@/routes/ratings';
 import { index as usersIndex } from '@/routes/users';
 import type { NavItem } from '@/types';
 
@@ -61,6 +65,16 @@ const mainNavItems = computed<NavItem[]>(() => [
                   icon: ChartNoAxesColumn,
               },
               { title: 'Exchange rates', href: ratesIndex(), icon: Coins },
+          ]
+        : []),
+    ...(can('cycles.manage')
+        ? [
+              {
+                  title: 'Review cycles',
+                  href: cyclesIndex(),
+                  icon: CalendarRange,
+              },
+              { title: 'Rating scale', href: ratingsIndex(), icon: Star },
           ]
         : []),
     ...(can('employees.import')

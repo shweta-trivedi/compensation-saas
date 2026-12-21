@@ -1,6 +1,6 @@
 # Spec: Phase 2 — Compensation Engine (C-01 → C-15)
 
-Status: **Part A implemented** (2026-12-21) · Parts B–D: **decisions awaiting review**
+Status: **Part A implemented** (2026-12-21) · Part B **implemented** · Part C: **next** · Part D: later
 
 Phase 2 is built in four parts so each one can be used and checked before the next:
 
@@ -70,15 +70,75 @@ position (e.g. "below range") is left for the reports phase, because it needs th
 
 ---
 
-## Parts B–D — decisions to confirm before building
+## Decisions (agreed 2026-12-21)
 
-| #     | Decision                       | Recommendation                                                                                                                                                                                                                                       |
-| ----- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P2-D1 | What a **review cycle** covers | One cycle = one plan (e.g. "Annual review 2027") with: effective date, eligibility cut-off (hired before X, status active, optional filters on country / grade / department / business unit). Employees can be in only one open cycle at a time.     |
-| P2-D2 | **Merit grid** shape           | Rows = performance ratings (the company's own labels, taken from imported ratings); columns = band position (Below range, Q1–Q4, Above range); each cell = guideline % with an allowed min–max. One grid per cycle, optionally one per country.      |
-| P2-D3 | What managers can give         | Merit increase (% or amount), plus optional market correction, promotion increase and one-time bonus. Lump-sum instead of increase when above band max (option per cycle).                                                                           |
-| P2-D4 | **Budget**                     | Budget % of eligible base salary per cycle, converted to the company currency. Allocated **top-down to each manager's team** (the reporting tree, so a manager's budget includes their sub-teams). Overspend is a warning, not a block (HR decides). |
-| P2-D5 | **Approvals**                  | Manager submits → Approver 1 → Approver 2 → Approver 3 (from the employee's imported approvers; empty levels skipped) → HR final. Any approver can edit or send back.                                                                                |
-| P2-D6 | **Policy checks** (C-08)       | Outside the grid min–max, above band max, or over budget → a comment is required to submit.                                                                                                                                                          |
-| P2-D7 | **Write-back** (C-12)          | When HR closes the cycle, approved increases become new salary records on the cycle's effective date (reason Merit / Promotion / Adjustment).                                                                                                        |
-| P2-D8 | Bulk upload of recommendations | HR and managers can download their worksheet to Excel, edit, and upload it (reusing the import engine's checks).                                                                                                                                     |
+| #     | Topic                    | Decision                                                                                                                                                                                                                                                        |
+| ----- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P2-D1 | Review cycle             | One cycle = one plan with an effective date, a rating period and eligibility rules (active, hired on or before a cut-off, optional country / grade / department / business unit filters). One open cycle per employee. Optional proration.                      |
+| P2-D2 | Merit grid               | HR keeps one **rating scale** (ordered labels, each with aliases that match imported text). Grid rows = scale, columns = band position (below, Q1–Q4, above); cell = guideline % with an allowed min–max. One grid per cycle.                                   |
+| P2-D3 | What managers can give   | Merit increase (% or amount), promotion increase (with new grade), market adjustment. Optional per cycle: the part of a merit increase that would take pay above band max is paid as a one-time lump sum. No bonus (variable pay phase).                        |
+| P2-D4 | Budget                   | Two pools in company currency: **merit** (merit + lump sum) and **promotion & adjustment**. Each pool = % of eligible base. A manager plans for **direct reports only**; senior managers see roll-ups. HR can override a manager's amount. Overspend = warning. |
+| P2-D5 | Approvals                | Per employee: Manager submits → Approver 1 → 2 → 3 (snapshotted at launch, empty levels skipped) → optional Finance → HR final. Any approver can edit or send back to the manager. "Approve all" for convenience.                                               |
+| P2-D6 | Policy checks            | Outside the grid min–max, above band max, or manager over budget → a comment is required to submit. Decreases are not allowed.                                                                                                                                  |
+| P2-D7 | Close                    | Approved rows become salary records on the effective date (reason merit / promotion / adjustment); promotions also change the grade. A closed cycle is read-only; every change is kept in a history log.                                                        |
+| P2-D8 | Excel round-trip         | HR and managers can download their worksheet, edit and upload it back, with the same checks as typing in the worksheet.                                                                                                                                         |
+| P2-D9 | Managers seeing salaries | Without `salaries.view`, a manager sees salaries **only for their own team, only inside an open cycle**.                                                                                                                                                        |
+
+### Who is the manager?
+
+A login is matched to an employee record by **email** (same company, case ignored). That employee's direct reports
+(`manager_id`) are the manager's worksheet; their approver slots (`approver_1..3_id`) decide what they approve. The
+manager and approvers are snapshotted when the cycle is launched, so later imports don't move rows mid-cycle.
+
+---
+
+## Part B — Review cycle setup (C-04, C-05, C-06) (implemented)
+
+### Rating scale
+
+`performance_ratings`: label, sort order (1 = top), aliases. An imported rating matches a scale entry when its text equals
+the label or an alias (case and spaces ignored). Screen: **Compensation → Rating scale**.
+
+### Cycle lifecycle
+
+`draft` → (Launch) → `open` → (Close) → `closed`. Settings and the grid can be edited in draft and open; budget % can be
+changed while open. Launch requires a grid with at least one guideline. Someone already in another open cycle is added
+as not eligible ("In another open cycle").
+
+### Eligibility (at launch, and on "Refresh participants" while open)
+
+An employee in the cycle's filters is a participant. They are **eligible** unless:
+
+| Reason                  | Rule                            |
+| ----------------------- | ------------------------------- |
+| Not active              | status ≠ active                 |
+| Hired after the cut-off | hire_date > cut-off             |
+| No salary               | no current salary record        |
+| In another open cycle   | already a participant elsewhere |
+
+Missing rating or band does not exclude the employee; the grid simply cannot suggest an increase.
+
+Snapshot per participant: manager, approvers, grade, country, salary + currency, rate to company currency, band
+min/mid/max, compa-ratio, position, rating, proration factor. "Refresh" updates snapshots only for rows nobody has
+touched yet, adds newly eligible people and removes untouched rows that are no longer in scope.
+
+### Proration
+
+If on: factor = days from max(hire date, proration start) to the effective date ÷ days from proration start to the
+effective date, capped at 1, 4 decimals. The grid guideline, min and max are multiplied by the factor for that person.
+
+### Merit grid
+
+Cells: rating × position → guideline %, min %, max % (min ≤ guideline ≤ max, 0–100).
+
+### Budget
+
+Per pool: budget = Σ eligible base salary in company currency × pool %, rounded to 2 decimals per manager.
+Per manager (snapshot manager of eligible participants): computed amount, or HR's override. Roll-up = own + every
+manager below them in the reporting tree. Participants with no manager are planned by HR ("No manager").
+
+---
+
+## Part C — Worksheet, checks, approvals, close (C-07, C-08, C-09, C-12)
+
+Built after Part B; see the decisions above.
