@@ -2,6 +2,8 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Building2,
+    ChartNoAxesColumn,
+    Coins,
     FileUp,
     LayoutGrid,
     ShieldCheck,
@@ -24,9 +26,11 @@ import {
 } from '@/components/ui/sidebar';
 import { useCan } from '@/composables/useCan';
 import { dashboard } from '@/routes';
+import { index as bandsIndex } from '@/routes/bands';
 import { index as employeesIndex } from '@/routes/employees';
 import { index as importsIndex } from '@/routes/imports';
 import { index as organizationIndex } from '@/routes/organization';
+import { index as ratesIndex } from '@/routes/rates';
 import { index as usersIndex } from '@/routes/users';
 import type { NavItem } from '@/types';
 
@@ -47,6 +51,16 @@ const mainNavItems = computed<NavItem[]>(() => [
                   href: organizationIndex(),
                   icon: Building2,
               },
+          ]
+        : []),
+    ...(can('salaries.view')
+        ? [
+              {
+                  title: 'Salary bands',
+                  href: bandsIndex(),
+                  icon: ChartNoAxesColumn,
+              },
+              { title: 'Exchange rates', href: ratesIndex(), icon: Coins },
           ]
         : []),
     ...(can('employees.import')

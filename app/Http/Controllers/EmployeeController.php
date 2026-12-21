@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Compensation\BandPosition;
+use App\Domain\Compensation\PayStructure;
 use App\Domain\Employees\EmployeeStatus;
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Employees\Models\EmployeeCompensation;
@@ -10,6 +12,7 @@ use App\Domain\Employees\Models\EmployeeRating;
 use App\Domain\Organization\Models\Department;
 use App\Domain\Organization\Models\Location;
 use App\Domain\Tenancy\Countries;
+use App\Domain\Tenancy\TenantContext;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,9 +30,11 @@ class EmployeeController extends Controller
         $location = (int) $request->query('location', 0);
         $canSeeSalary = (bool) $request->user()?->can('salaries.view');
 
+        $structure = $canSeeSalary ? $this->payStructure() : null;
+
         $employees = Employee::query()
-            ->with(['department:id,name', 'location:id,name', 'jobLevel:id,code', 'manager:id,first_name,last_name'])
-            ->when($canSeeSalary, fn (Builder $q) => $q->with('currentCompensation'))
+            ->with(['department:id,name', 'location:id,name,country_code', 'jobLevel:id,code', 'manager:id,first_name,last_name'])
+            ->when($canSeeSalary, fn (Builder $q) => $q->with(['currentCompensation', 'grade:id,code']))
             ->when($search !== '', function (Builder $q) use ($search): void {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
                 $q->where(fn (Builder $q) => $q
@@ -56,6 +61,7 @@ class EmployeeController extends Controller
                 'manager' => $e->manager?->full_name,
                 'status' => $e->status->value,
                 'salary' => $canSeeSalary && $e->currentCompensation ? $this->money($e->currentCompensation) : null,
+                'band' => $structure ? $this->bandSummary($structure->positionOf($e)) : null,
             ]);
 
         return Inertia::render('employees/Index', [
@@ -121,6 +127,7 @@ class EmployeeController extends Controller
                 'source' => $employee->source->value,
             ],
             'pay' => $canSeeSalary ? $this->currentPay($employee) : null,
+            'bandPosition' => $canSeeSalary ? $this->payStructure()->positionOf($employee)->toArray() : null,
             'compensations' => $canSeeSalary
                 ? $employee->compensations()->get()->map(fn (EmployeeCompensation $c) => [
                     'id' => $c->id,
@@ -175,6 +182,22 @@ class EmployeeController extends Controller
             ])->values(),
             'total_fixed' => (string) $total->toScale(2),
         ];
+    }
+
+    private function payStructure(): PayStructure
+    {
+        $tenant = app(TenantContext::class)->get();
+        abort_if($tenant === null, 403);
+
+        return PayStructure::forCompany($tenant->default_currency);
+    }
+
+    /**
+     * @return array{compa_ratio: string|null, position: string|null, label: string, reason: string|null}
+     */
+    private function bandSummary(BandPosition $p): array
+    {
+        return ['compa_ratio' => $p->compaRatio, 'position' => $p->position, 'label' => $p->label(), 'reason' => $p->reason];
     }
 
     private function codeName(string $code, string $name): string

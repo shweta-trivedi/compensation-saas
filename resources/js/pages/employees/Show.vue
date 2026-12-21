@@ -3,6 +3,8 @@ import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
+import { positionClass } from '@/lib/bands';
+import type { BandPosition } from '@/lib/bands';
 import { formatMoney } from '@/lib/imports';
 import { index, show } from '@/routes/employees';
 import { show as showImport } from '@/routes/imports';
@@ -52,6 +54,7 @@ const props = defineProps<{
         allowances: { name: string; amount: string; currency: string }[];
         total_fixed: string;
     } | null;
+    bandPosition: BandPosition | null;
     compensations:
         | {
               id: number;
@@ -106,6 +109,14 @@ const orgRows = computed((): [string, string | null][] => [
     ['City', e.value.city],
     ['Country', e.value.country],
 ]);
+
+// Where the salary sits on a min–max bar, clamped so the marker stays visible.
+const marker = computed(() => {
+    const p = props.bandPosition?.penetration;
+    return p === null || p === undefined
+        ? null
+        : Math.min(100, Math.max(0, Number(p)));
+});
 
 const customFields = computed(() => Object.entries(e.value.custom_fields));
 </script>
@@ -283,6 +294,106 @@ const customFields = computed(() => Object.entries(e.value.custom_fields));
                     </p>
                 </div>
             </div>
+        </div>
+
+        <div v-if="bandPosition" class="rounded-lg border p-4 text-sm">
+            <p class="mb-3 font-medium">Position in salary band</p>
+            <p v-if="!bandPosition.band" class="text-muted-foreground">
+                {{ bandPosition.reason }}
+            </p>
+            <template v-else>
+                <div class="grid gap-3 sm:grid-cols-4">
+                    <div>
+                        <p class="text-muted-foreground">Band</p>
+                        <p class="font-medium">
+                            {{ bandPosition.band.grade }} ·
+                            {{ bandPosition.band.country
+                            }}<template v-if="bandPosition.band.job_family">
+                                · {{ bandPosition.band.job_family }}</template
+                            >
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-muted-foreground">Compa-ratio</p>
+                        <p
+                            class="text-lg font-semibold tabular-nums"
+                            :class="positionClass(bandPosition.position)"
+                        >
+                            {{ bandPosition.compa_ratio ?? '—' }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-muted-foreground">Range penetration</p>
+                        <p class="text-lg font-semibold tabular-nums">
+                            {{
+                                bandPosition.penetration !== null
+                                    ? `${bandPosition.penetration}%`
+                                    : '—'
+                            }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-muted-foreground">Position</p>
+                        <p
+                            class="text-lg font-semibold"
+                            :class="positionClass(bandPosition.position)"
+                        >
+                            {{ bandPosition.position_label }}
+                        </p>
+                    </div>
+                </div>
+                <div v-if="marker !== null" class="mt-4">
+                    <div class="relative h-2 rounded-full bg-muted">
+                        <div
+                            class="absolute top-0 h-2 w-px bg-muted-foreground/50"
+                            style="left: 50%"
+                        ></div>
+                        <div
+                            class="absolute -top-1 size-4 -translate-x-1/2 rounded-full border-2 border-background bg-primary"
+                            :style="{ left: `${marker}%` }"
+                            :title="
+                                bandPosition.salary_in_band_currency
+                                    ? formatMoney(
+                                          bandPosition.salary_in_band_currency,
+                                          bandPosition.band.currency,
+                                      )
+                                    : ''
+                            "
+                        ></div>
+                    </div>
+                    <div
+                        class="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums"
+                    >
+                        <span
+                            >Min
+                            {{
+                                formatMoney(
+                                    bandPosition.band.min,
+                                    bandPosition.band.currency,
+                                )
+                            }}</span
+                        >
+                        <span
+                            >Mid
+                            {{
+                                formatMoney(
+                                    bandPosition.band.mid,
+                                    bandPosition.band.currency,
+                                )
+                            }}</span
+                        >
+                        <span
+                            >Max
+                            {{
+                                formatMoney(
+                                    bandPosition.band.max,
+                                    bandPosition.band.currency,
+                                )
+                            }}</span
+                        >
+                    </div>
+                </div>
+            </template>
         </div>
 
         <div v-if="compensations" class="overflow-x-auto rounded-lg border">

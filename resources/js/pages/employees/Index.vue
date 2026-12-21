@@ -8,6 +8,7 @@ import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { positionClass } from '@/lib/bands';
 import { formatMoney } from '@/lib/imports';
 import { index, show } from '@/routes/employees';
 import { create as newImport } from '@/routes/imports';
@@ -25,6 +26,12 @@ type EmployeeRow = {
     manager: string | null;
     status: 'active' | 'on_leave' | 'terminated';
     salary: { amount: string; currency: string } | null;
+    band: {
+        compa_ratio: string | null;
+        position: string | null;
+        label: string;
+        reason: string | null;
+    } | null;
 };
 
 type Option = { id: number; name: string };
@@ -165,13 +172,20 @@ const statusLabel: Record<EmployeeRow['status'], string> = {
                             >
                                 Base salary
                             </th>
+                            <th
+                                v-if="canSeeSalary"
+                                class="px-4 py-2 text-right font-medium"
+                                title="Salary ÷ band midpoint"
+                            >
+                                Compa-ratio
+                            </th>
                             <th class="px-4 py-2 font-medium">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
                         <tr v-if="employees.data.length === 0">
                             <td
-                                colspan="7"
+                                colspan="8"
                                 class="px-4 py-6 text-center text-muted-foreground"
                             >
                                 No employees match these filters.
@@ -215,6 +229,24 @@ const statusLabel: Record<EmployeeRow['status'], string> = {
                                           )
                                         : '—'
                                 }}
+                            </td>
+                            <td
+                                v-if="canSeeSalary"
+                                class="px-4 py-2 text-right whitespace-nowrap tabular-nums"
+                                :title="e.band?.reason ?? e.band?.label ?? ''"
+                            >
+                                <template v-if="e.band?.compa_ratio">
+                                    <span
+                                        :class="positionClass(e.band.position)"
+                                        >{{ e.band.compa_ratio }}</span
+                                    >
+                                    <span class="text-xs text-muted-foreground">
+                                        · {{ e.band.label }}</span
+                                    >
+                                </template>
+                                <span v-else class="text-muted-foreground"
+                                    >—</span
+                                >
                             </td>
                             <td class="px-4 py-2">
                                 <Badge

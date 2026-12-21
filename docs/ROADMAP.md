@@ -136,9 +136,9 @@ Spec: [specs/P1.5-employee-profile.md](specs/P1.5-employee-profile.md). Added af
 
 | ID   | Task                                                                                                     | Est. h | Status |
 | ---- | -------------------------------------------------------------------------------------------------------- | ------ | ------ |
-| C-01 | Salary bands per level × location (min/mid/max, currency), versioned by effective date                   | 10     | ☐      |
-| C-02 | Compa-ratio & band penetration calculations (decimal-safe service + tests)                               | 8      | ☐      |
-| C-03 | Currency conversion table (manual rates first)                                                           | 4      | ☐      |
+| C-01 | Salary bands per grade × country (+ optional job family; min/mid/max, currency), versioned by date | 10     | ✅ Done |
+| C-02 | Compa-ratio & band penetration calculations (decimal-safe service + tests)                               | 8      | ✅ Done |
+| C-03 | Currency conversion table (manual rates first)                                                           | 4      | ✅ Done |
 | C-04 | Compensation cycles: create, eligibility rules (hire-date cutoff, status), open/close                    | 12     | ☐      |
 | C-05 | Merit matrix (performance rating × compa-ratio → % guideline)                                            | 8      | ☐      |
 | C-06 | Budgets: overall → department → manager allocation                                                       | 10     | ☐      |
