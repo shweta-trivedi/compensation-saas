@@ -74,4 +74,14 @@ class SuperAdminPanelTest extends TestCase
 
         $this->assertFalse($user->fresh()->isActive());
     }
+
+    public function test_a_super_admin_without_a_company_is_sent_to_the_back_office_from_company_pages()
+    {
+        $admin = User::factory()->superAdmin()->create();
+
+        $this->actingAs($admin)->get(route('dashboard'))->assertRedirect('/admin');
+        $this->actingAs($admin)->get(route('imports.index'))->assertRedirect('/admin');
+        $this->actingAs($admin)->get(route('employees.index'))->assertRedirect('/admin');
+        $this->actingAs($admin)->get(route('profile.edit'))->assertOk();
+    }
 }

@@ -16,6 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetCurrentTenant
 {
+    /** Pages that only make sense inside a company. */
+    private const COMPANY_ROUTES = [
+        'dashboard', 'employees.*', 'imports.*', 'organization.*', 'users.*', 'company.*',
+        'invitations.store', 'invitations.destroy',
+    ];
+
     public function __construct(private readonly TenantContext $context) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -36,6 +42,11 @@ class SetCurrentTenant
             // Platform super admins are not part of any company.
             if ($user->is_super_admin) {
                 $this->context->forget();
+
+                // Company pages have nothing to show without a company: send them to the back office.
+                if ($request->routeIs(...self::COMPANY_ROUTES)) {
+                    return redirect('/admin');
+                }
 
                 return $next($request);
             }

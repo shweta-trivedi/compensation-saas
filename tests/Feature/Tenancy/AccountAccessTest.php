@@ -73,10 +73,11 @@ class AccountAccessTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_super_admins_without_a_company_can_use_the_app()
+    public function test_super_admins_without_a_company_stay_logged_in_and_go_to_the_back_office()
     {
         $admin = User::factory()->superAdmin()->create();
 
-        $this->actingAs($admin)->get(route('dashboard'))->assertOk();
+        $this->actingAs($admin)->get(route('dashboard'))->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($admin);
     }
 }
