@@ -17,6 +17,12 @@ Open **http://127.0.0.1:8000/login**.
 Emails (invitations, verification links) are not sent locally; they are written to
 `storage/logs/laravel.log`.
 
+## Shortcut: skip the HR setup
+
+`php artisan app:demo-data` loads the sample employees, salary bands, exchange rates, the rating
+scale and a launched cycle (“Demo review 2027”) into Demo Company. Then go straight to step 5.
+Running it again keeps what is already there.
+
 ## Test logins (Demo Company)
 
 | Who                   | Email                        | Password     | Used for                                   |
