@@ -25,12 +25,12 @@ Running it again keeps what is already there.
 
 ## Test logins (Demo Company)
 
-| Who                   | Email                        | Password     | Used for                                   |
-| --------------------- | ---------------------------- | ------------ | ------------------------------------------ |
-| Company admin         | `comp_shweta1@yopmail.com`   | your own     | Everything                                 |
-| HR Admin              | `hr@acme-demo.com`           | `Test@12345` | Setup, see everyone, final approval        |
-| Manager (Rohan Gupta) | `rohan.gupta@acme-demo.com`  | `Test@12345` | Plans increases for his team (8 people)    |
-| Finance               | `finance@acme-demo.com`      | `Test@12345` | Finance approval step                      |
+| Who                   | Email                       | Password     | Used for                                |
+| --------------------- | --------------------------- | ------------ | --------------------------------------- |
+| Company admin         | `comp_shweta1@yopmail.com`  | your own     | Everything                              |
+| HR Admin              | `hr@acme-demo.com`          | `Test@12345` | Setup, see everyone, final approval     |
+| Manager (Rohan Gupta) | `rohan.gupta@acme-demo.com` | `Test@12345` | Plans increases for his team (8 people) |
+| Finance               | `finance@acme-demo.com`     | `Test@12345` | Finance approval step                   |
 
 A login sees "My team" in the worksheet when its email is the same as an employee's work email.
 Rohan's is, so he gets his direct reports.
@@ -60,12 +60,12 @@ an employee page shows compa-ratio, penetration and a min–mid–max bar.
 
 **Rating scale**, add, best first:
 
-| Rating                | Also matches |
-| --------------------- | ------------ |
-| Outstanding           |              |
-| Exceeds Expectations  | Exceeds      |
-| Meets Expectations    | Meets        |
-| Partially Meets       |              |
+| Rating               | Also matches |
+| -------------------- | ------------ |
+| Outstanding          |              |
+| Exceeds Expectations | Exceeds      |
+| Meets Expectations   | Meets        |
+| Partially Meets      |              |
 
 The "don't match the scale" box should now be empty.
 
@@ -73,20 +73,21 @@ The "don't match the scale" box should now be empty.
 
 1. **Review cycles → Create draft**: "Annual review 2027", effective **2027-04-01**.
 2. **Settings**:
-   - Ratings period: **2026** (already selected: the latest imported period).
-   - Merit budget **4%**, promotion **1%**.
-   - Tick **Finance approves**, and optionally **lump sum above max** and **proration**.
-   - Save. The top box previews who is eligible and why others are not.
+    - Ratings period: **2026** (already selected: the latest imported period).
+    - Merit budget **4%**, promotion **1%**.
+    - Tick **Finance approves**, and optionally **lump sum above max** and **proration**.
+    - Save. The top box previews who is eligible and why others are not.
 3. **Merit grid**: fill guideline % per rating × position, e.g.
 
-   |                      | Below | Q1  | Q2  | Q3  | Q4  | Above |
-   | -------------------- | ----- | --- | --- | --- | --- | ----- |
-   | Outstanding          | 10    | 9   | 8   | 7   | 6   | 3     |
-   | Exceeds Expectations | 8     | 7   | 6   | 5   | 4   | 2     |
-   | Meets Expectations   | 6     | 5   | 4   | 3   | 2   | 0     |
-   | Partially Meets      | 2     | 1   | 1   | 0   | 0   | 0     |
+    |                      | Below | Q1  | Q2  | Q3  | Q4  | Above |
+    | -------------------- | ----- | --- | --- | --- | --- | ----- |
+    | Outstanding          | 10    | 9   | 8   | 7   | 6   | 3     |
+    | Exceeds Expectations | 8     | 7   | 6   | 5   | 4   | 2     |
+    | Meets Expectations   | 6     | 5   | 4   | 3   | 2   | 0     |
+    | Partially Meets      | 2     | 1   | 1   | 0   | 0   | 0     |
 
-   Type "1" next to "Set min and max to guideline ±" and click **Apply**, then **Save grid**.
+    Type "1" next to "Set min and max to guideline ±" and click **Apply**, then **Save grid**.
+
 4. **Launch**. Check the **Participants** and **Budget** tabs (Rohan's team has its own budget).
 
 ## 5. Manager plans increases (as Rohan)
