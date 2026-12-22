@@ -16,7 +16,6 @@ import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import Pagination from '@/components/Pagination.vue';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -136,6 +135,12 @@ const statusLabel: Record<Row['status'], string> = {
     draft: 'Draft',
     submitted: 'Waiting',
     approved: 'Approved',
+};
+const statusClass: Record<Row['status'], string> = {
+    not_started: 'bg-muted text-muted-foreground',
+    draft: 'bg-gold-soft text-gold-ink',
+    submitted: 'bg-secondary text-primary',
+    approved: 'bg-success-soft text-success',
 };
 const positionLabel: Record<string, string> = {
     below: 'Below',
@@ -440,10 +445,12 @@ function usage(pool: Pool | undefined): number {
                     { label: 'Promotion & adjustment', data: budget.promotion },
                 ]"
                 :key="pool.label"
-                class="rounded-lg border p-4 text-sm"
+                class="rounded-2xl border border-border/70 bg-card p-5 text-sm shadow-card"
             >
                 <div class="flex justify-between">
-                    <span class="text-muted-foreground">{{ pool.label }}</span>
+                    <span class="font-medium text-muted-foreground">{{
+                        pool.label
+                    }}</span>
                     <span
                         class="tabular-nums"
                         :class="
@@ -455,13 +462,13 @@ function usage(pool: Pool | undefined): number {
                         {{ companyMoney(pool.data.budget) }}</span
                     >
                 </div>
-                <div class="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-muted">
                     <div
                         class="h-2 rounded-full"
                         :class="
                             usage(pool.data) > 100
                                 ? 'bg-destructive'
-                                : 'bg-primary'
+                                : 'bg-brand'
                         "
                         :style="{
                             width: `${Math.min(100, usage(pool.data))}%`,
@@ -501,16 +508,18 @@ function usage(pool: Pool | undefined): number {
 
         <!-- Views and filters -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <nav class="flex gap-1 border-b">
+            <nav
+                class="flex gap-1 rounded-xl border border-border/70 bg-card p-1 shadow-card"
+            >
                 <button
                     v-for="v in views"
                     :key="v"
                     type="button"
-                    class="-mb-px border-b-2 px-3 py-2 text-sm"
+                    class="rounded-lg px-4 py-1.5 text-sm transition"
                     :class="
                         view === v
-                            ? 'border-primary font-medium'
-                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                            ? 'bg-navy font-semibold text-white shadow-sm'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     "
                     @click="
                         filter.status = '';
@@ -528,10 +537,14 @@ function usage(pool: Pool | undefined): number {
                     <Input
                         v-model="filter.search"
                         placeholder="Search"
-                        class="w-48 pl-8"
+                        class="w-56 bg-card pl-8 shadow-card"
                     />
                 </div>
-                <NativeSelect v-model="filter.status" aria-label="Status">
+                <NativeSelect
+                    v-model="filter.status"
+                    aria-label="Status"
+                    class="w-48 bg-card shadow-card"
+                >
                     <option value="">Any status</option>
                     <option
                         v-for="(label, key) in statusLabel"
@@ -555,7 +568,7 @@ function usage(pool: Pool | undefined): number {
             <Button
                 v-if="canApproveAny"
                 :disabled="busy"
-                variant="secondary"
+                variant="gold"
                 @click="doApprove"
             >
                 <Check class="size-4" /> Approve {{ scope() }}
@@ -574,10 +587,12 @@ function usage(pool: Pool | undefined): number {
             This cycle is {{ cycle.status }}; the worksheet is read-only.
         </p>
 
-        <div class="max-h-[72vh] overflow-auto rounded-xl border bg-card">
+        <div
+            class="max-h-[72vh] overflow-auto rounded-2xl border border-border/70 bg-card shadow-card"
+        >
             <table class="w-full text-sm">
                 <thead
-                    class="sticky top-0 z-10 bg-muted text-left text-muted-foreground shadow-[0_1px_0_var(--border)]"
+                    class="sticky top-0 z-10 bg-navy text-left text-[0.7rem] tracking-wider text-white/85 uppercase"
                 >
                     <tr>
                         <th class="w-8 px-3 py-2">
@@ -605,7 +620,7 @@ function usage(pool: Pool | undefined): number {
                         <th class="px-3 py-2 font-medium">Status</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y">
+                <tbody class="divide-y divide-border/70">
                     <tr v-if="rows.data.length === 0">
                         <td
                             colspan="10"
@@ -621,7 +636,7 @@ function usage(pool: Pool | undefined): number {
                     <template v-for="r in rows.data" :key="r.id">
                         <tr
                             :class="savingRow === r.id ? 'opacity-60' : ''"
-                            class="align-top"
+                            class="align-top transition-colors hover:bg-gold-soft/40"
                         >
                             <td class="px-3 py-2">
                                 <input
@@ -632,7 +647,11 @@ function usage(pool: Pool | undefined): number {
                                 />
                             </td>
                             <td class="px-3 py-2">
-                                <p class="font-medium">{{ r.name }}</p>
+                                <p
+                                    class="font-semibold text-navy dark:text-foreground"
+                                >
+                                    {{ r.name }}
+                                </p>
                                 <p class="text-xs text-muted-foreground">
                                     {{ r.code }} · {{ r.grade ?? '—' }}
                                     {{ r.country ?? '' }}
@@ -673,7 +692,7 @@ function usage(pool: Pool | undefined): number {
                                 <button
                                     v-if="r.guideline"
                                     type="button"
-                                    class="underline-offset-4 hover:underline disabled:no-underline"
+                                    class="rounded-md bg-secondary px-2 py-0.5 font-semibold text-primary transition hover:bg-primary hover:text-white disabled:bg-transparent disabled:text-foreground"
                                     :disabled="!r.can.edit"
                                     title="Use the guideline"
                                     @click="applyGuideline(r)"
@@ -691,17 +710,18 @@ function usage(pool: Pool | undefined): number {
                                 </p>
                             </td>
                             <td class="px-3 py-2">
-                                <div class="flex items-center gap-1">
+                                <div class="relative w-28">
                                     <Input
                                         v-model="drafts[r.id].merit_percent"
                                         inputmode="decimal"
-                                        class="h-8 w-16 text-right"
-                                        placeholder="%"
+                                        class="h-8 pr-7 text-right"
+                                        placeholder="0"
                                         :disabled="!r.can.edit"
                                         :aria-label="`${r.name} merit %`"
                                         @change="onMeritPercent(r)"
                                     />
-                                    <span class="text-xs text-muted-foreground"
+                                    <span
+                                        class="pointer-events-none absolute top-1.5 right-2.5 text-xs text-muted-foreground"
                                         >%</span
                                     >
                                 </div>
@@ -709,7 +729,7 @@ function usage(pool: Pool | undefined): number {
                                     v-model="drafts[r.id].merit_amount"
                                     inputmode="decimal"
                                     class="mt-1 h-8 w-28 text-right"
-                                    :placeholder="r.currency ?? 'amount'"
+                                    :placeholder="r.currency ?? 'Amount'"
                                     :disabled="!r.can.edit"
                                     :aria-label="`${r.name} merit amount`"
                                     @change="onMeritAmount(r)"
@@ -727,19 +747,19 @@ function usage(pool: Pool | undefined): number {
                                     v-model="drafts[r.id].promotion_amount"
                                     inputmode="decimal"
                                     class="h-8 w-28 text-right"
-                                    :placeholder="r.currency ?? 'amount'"
+                                    :placeholder="r.currency ?? 'Amount'"
                                     :disabled="!r.can.edit"
                                     :aria-label="`${r.name} promotion amount`"
                                     @change="onPromotion(r)"
                                 />
                                 <NativeSelect
                                     v-model="drafts[r.id].new_grade_id"
-                                    class="mt-1 h-8 w-28"
+                                    class="mt-1 h-8 w-32 px-2"
                                     :disabled="!r.can.edit"
                                     :aria-label="`${r.name} new grade`"
                                     @change="onPromotion(r)"
                                 >
-                                    <option value="">No change</option>
+                                    <option value="">Same grade</option>
                                     <option
                                         v-for="g in grades"
                                         :key="g.id"
@@ -755,7 +775,7 @@ function usage(pool: Pool | undefined): number {
                                     v-model="drafts[r.id].adjustment_amount"
                                     inputmode="decimal"
                                     class="h-8 w-28 text-right"
-                                    :placeholder="r.currency ?? 'amount'"
+                                    :placeholder="r.currency ?? 'Amount'"
                                     :disabled="!r.can.edit"
                                     :aria-label="`${r.name} market adjustment`"
                                     @change="onField(r, 'adjustment_amount')"
@@ -764,15 +784,18 @@ function usage(pool: Pool | undefined): number {
                             <td
                                 class="px-3 py-2 text-right whitespace-nowrap tabular-nums"
                             >
-                                <span class="font-medium">{{
-                                    rowMoney(r.new_salary ?? r.salary, r)
-                                }}</span>
+                                <span
+                                    class="font-bold text-navy dark:text-foreground"
+                                    >{{
+                                        rowMoney(r.new_salary ?? r.salary, r)
+                                    }}</span
+                                >
                                 <p
                                     v-if="
                                         r.increase_percent &&
                                         Number(r.increase_percent) !== 0
                                     "
-                                    class="text-xs text-muted-foreground"
+                                    class="mt-0.5 inline-block rounded-full bg-success-soft px-2 text-xs font-semibold text-success"
                                 >
                                     +{{ r.increase_percent }}%
                                 </p>
@@ -789,7 +812,7 @@ function usage(pool: Pool | undefined): number {
                                 <textarea
                                     v-model="drafts[r.id].comment"
                                     rows="2"
-                                    class="w-48 rounded-md border bg-transparent px-2 py-1 text-sm disabled:opacity-50"
+                                    class="w-48 rounded-lg border bg-card px-2 py-1 text-sm shadow-xs disabled:opacity-50"
                                     :class="
                                         r.needs_comment
                                             ? 'border-warning'
@@ -806,15 +829,10 @@ function usage(pool: Pool | undefined): number {
                                 ></textarea>
                             </td>
                             <td class="px-3 py-2 whitespace-nowrap">
-                                <Badge
-                                    :variant="
-                                        r.status === 'approved'
-                                            ? 'default'
-                                            : r.status === 'submitted'
-                                              ? 'secondary'
-                                              : 'outline'
-                                    "
-                                    >{{ statusLabel[r.status] }}</Badge
+                                <span
+                                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                    :class="statusClass[r.status]"
+                                    >{{ statusLabel[r.status] }}</span
                                 >
                                 <p
                                     v-if="r.waiting_for"

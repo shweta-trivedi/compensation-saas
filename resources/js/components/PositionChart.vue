@@ -91,7 +91,7 @@ const summary = computed(() =>
                     tabindex="0"
                 >
                     <div
-                        class="w-full max-w-14 rounded-t-[4px] bg-chart-1 transition-opacity"
+                        class="w-full max-w-14 rounded-t-[4px] bg-brand-v transition-opacity"
                         :class="
                             hovered && hovered !== b.key ? 'opacity-50' : ''
                         "

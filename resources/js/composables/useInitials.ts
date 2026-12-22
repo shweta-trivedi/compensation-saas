@@ -11,7 +11,11 @@ export function getInitials(fullName?: string): string {
         return '';
     }
 
-    const names = fullName.trim().split(/\s+/u).filter(Boolean);
+    // Only words that start with a letter, so "HR Admin (test)" gives "HA".
+    const names = fullName
+        .trim()
+        .split(/\s+/u)
+        .filter((n) => /^\p{L}/u.test(n));
 
     if (names.length === 0) {
         return '';

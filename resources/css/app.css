@@ -57,6 +57,20 @@
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
 
+    --color-navy: var(--navy);
+    --color-gold: var(--gold);
+    --color-gold-ink: var(--gold-ink);
+    --color-gold-soft: var(--gold-soft);
+
+    --shadow-card:
+        0 1px 2px rgb(20 43 74 / 0.05), 0 8px 24px -12px rgb(20 43 74 / 0.18);
+    --shadow-brand:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        0 6px 16px -6px rgb(31 79 204 / 0.55);
+    --shadow-gold:
+        inset 0 1px 0 rgb(255 255 255 / 0.45),
+        0 6px 16px -6px rgb(180 140 30 / 0.55);
+
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -104,6 +118,10 @@
     --chart-4: #142b4a;
     --chart-5: #8e5bd0;
     --radius: 0.7rem;
+    --navy: #142b4a;
+    --gold: #d4af37;
+    --gold-ink: #7a5c0c;
+    --gold-soft: #fbf3d9;
     --sidebar: #142b4a;
     --sidebar-foreground: #dce4ee;
     --sidebar-primary: #d4af37;
@@ -144,6 +162,10 @@
     --chart-3: #e0c25a;
     --chart-4: #a3b1c2;
     --chart-5: #b48ee6;
+    --navy: #1e3a60;
+    --gold: #e0c25a;
+    --gold-ink: #ecd17a;
+    --gold-soft: #2e2815;
     --sidebar: #0b1524;
     --sidebar-foreground: #d5dee8;
     --sidebar-primary: #e0c25a;
@@ -154,7 +176,52 @@
     --sidebar-ring: #e0c25a;
 }
 
+/* Royal blue into navy: primary actions and highlights. */
+@utility bg-brand {
+    background-image: linear-gradient(
+        135deg,
+        #2c5fe0 0%,
+        #1f4fcc 45%,
+        #163a8f 100%
+    );
+}
+@utility bg-brand-v {
+    background-image: linear-gradient(0deg, #1a3f9e 0%, #3366e6 100%);
+}
+/* Polished gold: the one standout action and brand marks. */
+@utility bg-gold-sheen {
+    background-image: linear-gradient(
+        135deg,
+        #f0d77c 0%,
+        #d4af37 50%,
+        #b8912a 100%
+    );
+}
+/* Navy hero band with a faint gold glow. */
+@utility bg-hero {
+    background-image:
+        radial-gradient(
+            120% 140% at 100% 0%,
+            rgb(212 175 55 / 0.22) 0%,
+            transparent 45%
+        ),
+        linear-gradient(135deg, #1b3866 0%, #142b4a 55%, #0e1f38 100%);
+}
+
 @layer base {
+    [data-sidebar='sidebar'] {
+        background-image: linear-gradient(
+            180deg,
+            #18345c 0%,
+            #142b4a 45%,
+            #0e1f38 100%
+        );
+    }
+
+    .dark [data-sidebar='sidebar'] {
+        background-image: linear-gradient(180deg, #0f1d33 0%, #0b1524 100%);
+    }
+
     * {
         @apply border-border outline-ring/50;
     }

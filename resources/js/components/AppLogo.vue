@@ -14,7 +14,7 @@ const company = computed(
 
 <template>
     <div
-        class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+        class="flex aspect-square size-8 items-center justify-center rounded-xl bg-gold-sheen text-[#142b4a] shadow-gold"
     >
         <AppLogoIcon class="size-4.5 fill-current" />
     </div>

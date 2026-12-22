@@ -143,14 +143,24 @@ const progressSegments = [
     <Head title="Dashboard" />
 
     <div class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-6">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">
+        <div
+            class="relative overflow-hidden rounded-2xl bg-hero px-6 py-7 text-white shadow-card md:px-8"
+        >
+            <p
+                class="text-xs font-semibold tracking-[0.18em] text-gold uppercase"
+            >
+                {{ company ?? 'Your company' }}
+            </p>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight">
                 {{ greeting }}, {{ firstName }}
             </h1>
-            <p class="text-sm text-muted-foreground">
-                {{ company ?? 'Your company' }} · here is what needs your
-                attention.
+            <p class="mt-1 text-sm text-white/70">
+                Here is what needs your attention today.
             </p>
+            <div
+                class="pointer-events-none absolute -right-6 -bottom-10 h-32 w-56 rounded-full border border-gold/25"
+                aria-hidden="true"
+            ></div>
         </div>
 
         <!-- To do -->
@@ -165,10 +175,10 @@ const progressSegments = [
                         },
                     })
                 "
-                class="group flex items-center gap-4 rounded-xl border bg-card p-4 shadow-xs transition hover:border-primary/40 hover:shadow-sm"
+                class="group flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:border-gold/60"
             >
                 <span
-                    class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                    class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy text-gold shadow-sm"
                 >
                     <ClipboardList v-if="t.kind === 'plan'" class="size-5" />
                     <ClipboardCheck v-else class="size-5" />
@@ -194,7 +204,7 @@ const progressSegments = [
         <!-- Setup checklist -->
         <section
             v-if="setup && setupDone < setup.length"
-            class="rounded-xl border bg-card p-5 shadow-xs"
+            class="rounded-2xl border border-border/70 bg-card p-5 shadow-card"
         >
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -207,7 +217,7 @@ const progressSegments = [
                 </div>
                 <div class="h-2 w-48 overflow-hidden rounded-full bg-muted">
                     <div
-                        class="h-2 rounded-full bg-primary"
+                        class="h-2 rounded-full bg-brand"
                         :style="{
                             width: `${(setupDone / setup.length) * 100}%`,
                         }"
@@ -295,7 +305,7 @@ const progressSegments = [
             <!-- Band positions -->
             <section
                 v-if="pay"
-                class="rounded-xl border bg-card p-5 shadow-xs lg:col-span-3"
+                class="rounded-2xl border border-border/70 bg-card p-5 shadow-card lg:col-span-3"
             >
                 <h2 class="font-semibold">Where salaries sit in their band</h2>
                 <p class="text-sm text-muted-foreground">
@@ -324,7 +334,7 @@ const progressSegments = [
             <!-- Open cycles -->
             <section
                 v-if="cycles.length || setup"
-                class="rounded-xl border bg-card p-5 shadow-xs"
+                class="rounded-2xl border border-border/70 bg-card p-5 shadow-card"
                 :class="pay ? 'lg:col-span-2' : 'lg:col-span-5'"
             >
                 <h2 class="font-semibold">Review cycles</h2>
