@@ -23,9 +23,9 @@ export type BandPosition = {
 export function positionClass(position: string | null): string {
     switch (position) {
         case 'below':
-            return 'text-amber-600 dark:text-amber-400';
+            return 'text-warning';
         case 'above':
-            return 'text-red-600 dark:text-red-400';
+            return 'text-destructive';
         default:
             return '';
     }

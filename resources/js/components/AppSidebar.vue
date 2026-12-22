@@ -38,66 +38,104 @@ import { index as ratesIndex } from '@/routes/rates';
 import { index as ratingsIndex } from '@/routes/ratings';
 import { index as usersIndex } from '@/routes/users';
 import { index as worksheetIndex } from '@/routes/worksheet';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 
 const page = usePage();
 const can = useCan();
 
-const mainNavItems = computed<NavItem[]>(() => [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    ...(can('employees.view')
-        ? [
-              { title: 'Employees', href: employeesIndex(), icon: UserRound },
-              {
-                  title: 'Organization',
-                  href: organizationIndex(),
-                  icon: Building2,
-              },
-          ]
-        : []),
-    ...(can('worksheets.edit-own-team') ||
-    can('cycles.manage') ||
-    can('cycles.approve-hr') ||
-    can('cycles.approve-finance')
-        ? [
-              {
-                  title: 'Worksheet',
-                  href: worksheetIndex(),
-                  icon: ClipboardList,
-              },
-          ]
-        : []),
-    ...(can('salaries.view')
-        ? [
-              {
-                  title: 'Salary bands',
-                  href: bandsIndex(),
-                  icon: ChartNoAxesColumn,
-              },
-              { title: 'Exchange rates', href: ratesIndex(), icon: Coins },
-          ]
-        : []),
-    ...(can('cycles.manage')
-        ? [
-              {
-                  title: 'Review cycles',
-                  href: cyclesIndex(),
-                  icon: CalendarRange,
-              },
-              { title: 'Rating scale', href: ratingsIndex(), icon: Star },
-          ]
-        : []),
-    ...(can('employees.import')
-        ? [{ title: 'Imports', href: importsIndex(), icon: FileUp }]
-        : []),
-    ...(can('users.view')
-        ? [{ title: 'Users', href: usersIndex(), icon: Users }]
-        : []),
-]);
+const navGroups = computed<NavGroup[]>(() => {
+    const groups: NavGroup[] = [
+        {
+            label: 'Overview',
+            items: [
+                { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+                ...(can('worksheets.edit-own-team') ||
+                can('cycles.manage') ||
+                can('cycles.approve-hr') ||
+                can('cycles.approve-finance')
+                    ? [
+                          {
+                              title: 'Worksheet',
+                              href: worksheetIndex(),
+                              icon: ClipboardList,
+                          },
+                      ]
+                    : []),
+            ],
+        },
+        {
+            label: 'People',
+            items: [
+                ...(can('employees.view')
+                    ? [
+                          {
+                              title: 'Employees',
+                              href: employeesIndex(),
+                              icon: UserRound,
+                          },
+                          {
+                              title: 'Organization',
+                              href: organizationIndex(),
+                              icon: Building2,
+                          },
+                      ]
+                    : []),
+                ...(can('employees.import')
+                    ? [{ title: 'Imports', href: importsIndex(), icon: FileUp }]
+                    : []),
+            ],
+        },
+        {
+            label: 'Compensation',
+            items: [
+                ...(can('cycles.manage')
+                    ? [
+                          {
+                              title: 'Review cycles',
+                              href: cyclesIndex(),
+                              icon: CalendarRange,
+                          },
+                      ]
+                    : []),
+                ...(can('salaries.view')
+                    ? [
+                          {
+                              title: 'Salary bands',
+                              href: bandsIndex(),
+                              icon: ChartNoAxesColumn,
+                          },
+                      ]
+                    : []),
+                ...(can('cycles.manage')
+                    ? [
+                          {
+                              title: 'Rating scale',
+                              href: ratingsIndex(),
+                              icon: Star,
+                          },
+                      ]
+                    : []),
+                ...(can('salaries.view')
+                    ? [
+                          {
+                              title: 'Exchange rates',
+                              href: ratesIndex(),
+                              icon: Coins,
+                          },
+                      ]
+                    : []),
+            ],
+        },
+        {
+            label: 'Admin',
+            items: can('users.view')
+                ? [{ title: 'Users', href: usersIndex(), icon: Users }]
+                : [],
+        },
+    ];
+
+    return groups.filter((g) => g.items.length > 0);
+});
 
 // Link to the /admin back office, only for platform super admins.
 const footerNavItems = computed<NavItem[]>(() =>
@@ -122,7 +160,7 @@ const footerNavItems = computed<NavItem[]>(() =>
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :groups="navGroups" />
         </SidebarContent>
 
         <SidebarFooter>

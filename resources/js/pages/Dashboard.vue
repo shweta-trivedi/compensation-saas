@@ -1,47 +1,417 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import {
+    ArrowRight,
+    CheckCircle2,
+    Circle,
+    ClipboardCheck,
+    ClipboardList,
+    Gauge,
+    TrendingDown,
+    TrendingUp,
+    UserPlus,
+    UsersRound,
+} from '@lucide/vue';
+import { computed } from 'vue';
+import PositionChart from '@/components/PositionChart.vue';
+import StatCard from '@/components/StatCard.vue';
+import { Button } from '@/components/ui/button';
+import { formatMoney } from '@/lib/imports';
 import { dashboard } from '@/routes';
+import { index as bandsIndex } from '@/routes/bands';
+import { index as cyclesIndex, show as cycleShow } from '@/routes/cycles';
+import { create as newImport } from '@/routes/imports';
+import { index as organizationIndex } from '@/routes/organization';
+import { index as ratingsIndex } from '@/routes/ratings';
+import { show as worksheetShow } from '@/routes/worksheet';
+
+type Task = {
+    kind: 'plan' | 'approve';
+    cycle_id: number;
+    cycle: string;
+    count: number;
+};
+type Cycle = {
+    id: number;
+    name: string;
+    effective_date: string;
+    currency: string;
+    counts: {
+        not_started: number;
+        draft: number;
+        submitted: number;
+        approved: number;
+    };
+    merit_budget: string;
+    merit_spent: string;
+};
+
+const props = defineProps<{
+    firstName: string;
+    company: string | null;
+    currency: string | null;
+    tasks: Task[];
+    setup: { key: string; done: boolean; count: number }[] | null;
+    people: {
+        active: number;
+        onLeave: number;
+        newHires: number;
+        departments: number;
+    } | null;
+    pay: {
+        inBands: number;
+        noBand: number;
+        averageCompaRatio: string | null;
+        positions: Record<string, number>;
+    } | null;
+    cycles: Cycle[];
+}>();
 
 defineOptions({
-    layout: {
-        breadcrumbs: [
-            {
-                title: 'Dashboard',
-                href: dashboard(),
-            },
-        ],
-    },
+    layout: { breadcrumbs: [{ title: 'Dashboard', href: dashboard() }] },
 });
+
+const greeting = computed(() => {
+    const h = new Date().getHours();
+
+    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+});
+
+const setupSteps: Record<
+    string,
+    { title: string; text: string; href: ReturnType<typeof dashboard> }
+> = {
+    employees: {
+        title: 'Import your employees',
+        text: 'Upload a spreadsheet from your HR system.',
+        href: newImport(),
+    },
+    grades: {
+        title: 'Check grades',
+        text: 'Grades come from the import; review them under Organization.',
+        href: organizationIndex(),
+    },
+    bands: {
+        title: 'Add salary bands',
+        text: 'Pay ranges per grade and country, by hand or from a file.',
+        href: bandsIndex(),
+    },
+    ratings: {
+        title: 'Set up the rating scale',
+        text: 'Your performance ratings, best first.',
+        href: ratingsIndex(),
+    },
+    cycle: {
+        title: 'Create a review cycle',
+        text: 'Budget, eligibility and the merit grid.',
+        href: cyclesIndex(),
+    },
+    launch: {
+        title: 'Launch it to managers',
+        text: 'Managers plan increases in their worksheet.',
+        href: cyclesIndex(),
+    },
+};
+
+const setupDone = computed(
+    () => props.setup?.filter((s) => s.done).length ?? 0,
+);
+const nextStep = computed(() => props.setup?.find((s) => !s.done)?.key);
+
+const share = (n: number, total: number) =>
+    total > 0 ? Math.round((n / total) * 100) : 0;
+const belowShare = computed(() =>
+    props.pay ? share(props.pay.positions.below ?? 0, props.pay.inBands) : 0,
+);
+const aboveShare = computed(() =>
+    props.pay ? share(props.pay.positions.above ?? 0, props.pay.inBands) : 0,
+);
+
+const cycleTotal = (c: Cycle) =>
+    c.counts.not_started +
+    c.counts.draft +
+    c.counts.submitted +
+    c.counts.approved;
+const progressSegments = [
+    { key: 'approved', label: 'Approved', class: 'bg-primary' },
+    { key: 'submitted', label: 'Waiting for approval', class: 'bg-primary/55' },
+    { key: 'draft', label: 'Draft', class: 'bg-primary/25' },
+] as const;
 </script>
 
 <template>
     <Head title="Dashboard" />
 
-    <div
-        class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
-    >
-        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
+    <div class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-6">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight">
+                {{ greeting }}, {{ firstName }}
+            </h1>
+            <p class="text-sm text-muted-foreground">
+                {{ company ?? 'Your company' }} · here is what needs your
+                attention.
+            </p>
         </div>
-        <div
-            class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border"
+
+        <!-- To do -->
+        <section v-if="tasks.length" class="grid gap-3 md:grid-cols-2">
+            <Link
+                v-for="t in tasks"
+                :key="`${t.kind}-${t.cycle_id}`"
+                :href="
+                    worksheetShow.url(t.cycle_id, {
+                        query: {
+                            view: t.kind === 'plan' ? 'team' : 'approvals',
+                        },
+                    })
+                "
+                class="group flex items-center gap-4 rounded-xl border bg-card p-4 shadow-xs transition hover:border-primary/40 hover:shadow-sm"
+            >
+                <span
+                    class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                >
+                    <ClipboardList v-if="t.kind === 'plan'" class="size-5" />
+                    <ClipboardCheck v-else class="size-5" />
+                </span>
+                <span class="flex-1">
+                    <span class="block font-medium">
+                        {{
+                            t.kind === 'plan'
+                                ? `Plan increases for ${t.count} ${t.count === 1 ? 'person' : 'people'}`
+                                : `${t.count} ${t.count === 1 ? 'increase' : 'increases'} waiting for your approval`
+                        }}
+                    </span>
+                    <span class="text-sm text-muted-foreground">{{
+                        t.cycle
+                    }}</span>
+                </span>
+                <ArrowRight
+                    class="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary"
+                />
+            </Link>
+        </section>
+
+        <!-- Setup checklist -->
+        <section
+            v-if="setup && setupDone < setup.length"
+            class="rounded-xl border bg-card p-5 shadow-xs"
         >
-            <PlaceholderPattern />
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-semibold">
+                        Get ready for your first review
+                    </h2>
+                    <p class="text-sm text-muted-foreground">
+                        {{ setupDone }} of {{ setup.length }} steps done
+                    </p>
+                </div>
+                <div class="h-2 w-48 overflow-hidden rounded-full bg-muted">
+                    <div
+                        class="h-2 rounded-full bg-primary"
+                        :style="{
+                            width: `${(setupDone / setup.length) * 100}%`,
+                        }"
+                    ></div>
+                </div>
+            </div>
+            <ol class="mt-4 grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+                <li v-for="s in setup" :key="s.key">
+                    <Link
+                        :href="setupSteps[s.key].href"
+                        class="flex h-full gap-3 rounded-lg border p-3 transition hover:bg-accent/60"
+                        :class="
+                            nextStep === s.key
+                                ? 'border-primary/50 bg-accent/40'
+                                : ''
+                        "
+                    >
+                        <CheckCircle2
+                            v-if="s.done"
+                            class="mt-0.5 size-5 shrink-0 text-success"
+                        />
+                        <Circle
+                            v-else
+                            class="mt-0.5 size-5 shrink-0 text-muted-foreground"
+                        />
+                        <span>
+                            <span
+                                class="block text-sm font-medium"
+                                :class="
+                                    s.done
+                                        ? 'text-muted-foreground line-through'
+                                        : ''
+                                "
+                                >{{ setupSteps[s.key].title }}</span
+                            >
+                            <span class="text-xs text-muted-foreground">{{
+                                setupSteps[s.key].text
+                            }}</span>
+                        </span>
+                    </Link>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Key figures -->
+        <section
+            v-if="people || pay"
+            class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
+            <template v-if="people">
+                <StatCard
+                    label="Active employees"
+                    :value="people.active"
+                    :hint="`${people.onLeave} on leave · ${people.departments} departments`"
+                    :icon="UsersRound"
+                />
+                <StatCard
+                    label="New hires"
+                    :value="people.newHires"
+                    hint="Joined in the last 90 days"
+                    :icon="UserPlus"
+                />
+            </template>
+            <template v-if="pay">
+                <StatCard
+                    label="Average compa-ratio"
+                    :value="pay.averageCompaRatio ?? '—'"
+                    :hint="
+                        pay.inBands
+                            ? `Across ${pay.inBands} people with a band · 1.00 = midpoint`
+                            : 'Add salary bands to see this'
+                    "
+                    :icon="Gauge"
+                />
+                <StatCard
+                    label="Outside their band"
+                    :value="`${(pay.positions.below ?? 0) + (pay.positions.above ?? 0)}`"
+                    :hint="`${belowShare}% below · ${aboveShare}% above`"
+                    :icon="belowShare >= aboveShare ? TrendingDown : TrendingUp"
+                />
+            </template>
+        </section>
+
+        <div class="grid gap-6 lg:grid-cols-5">
+            <!-- Band positions -->
+            <section
+                v-if="pay"
+                class="rounded-xl border bg-card p-5 shadow-xs lg:col-span-3"
+            >
+                <h2 class="font-semibold">Where salaries sit in their band</h2>
+                <p class="text-sm text-muted-foreground">
+                    Active employees by position between band minimum and
+                    maximum.
+                    <template v-if="pay.noBand"
+                        >{{ pay.noBand }} have no matching band.</template
+                    >
+                </p>
+                <div v-if="pay.inBands" class="mt-4">
+                    <PositionChart :positions="pay.positions" />
+                </div>
+                <div
+                    v-else
+                    class="mt-4 rounded-lg border border-dashed p-8 text-center text-sm"
+                >
+                    <p class="text-muted-foreground">
+                        No employee matches a salary band yet.
+                    </p>
+                    <Button as-child variant="outline" size="sm" class="mt-3">
+                        <Link :href="bandsIndex()">Add salary bands</Link>
+                    </Button>
+                </div>
+            </section>
+
+            <!-- Open cycles -->
+            <section
+                v-if="cycles.length || setup"
+                class="rounded-xl border bg-card p-5 shadow-xs"
+                :class="pay ? 'lg:col-span-2' : 'lg:col-span-5'"
+            >
+                <h2 class="font-semibold">Review cycles</h2>
+                <p
+                    v-if="!cycles.length"
+                    class="mt-1 text-sm text-muted-foreground"
+                >
+                    No cycle is open.
+                    <Link
+                        :href="cyclesIndex()"
+                        class="text-primary underline-offset-4 hover:underline"
+                        >Create one</Link
+                    >
+                    when you're ready.
+                </p>
+                <div
+                    v-for="c in cycles"
+                    :key="c.id"
+                    class="mt-4 border-t pt-4 first-of-type:border-0 first-of-type:pt-0"
+                >
+                    <div class="flex items-baseline justify-between gap-2">
+                        <Link
+                            :href="cycleShow(c.id)"
+                            class="font-medium underline-offset-4 hover:underline"
+                            >{{ c.name }}</Link
+                        >
+                        <span class="text-xs text-muted-foreground"
+                            >effective {{ c.effective_date }}</span
+                        >
+                    </div>
+                    <div
+                        class="mt-3 flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-muted"
+                        role="img"
+                        :aria-label="`${c.counts.approved} approved, ${c.counts.submitted} waiting, ${c.counts.draft} draft, ${c.counts.not_started} not started`"
+                    >
+                        <div
+                            v-for="seg in progressSegments"
+                            :key="seg.key"
+                            :class="seg.class"
+                            :style="{
+                                width: `${share(c.counts[seg.key], cycleTotal(c))}%`,
+                            }"
+                        ></div>
+                    </div>
+                    <ul
+                        class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+                    >
+                        <li
+                            v-for="seg in progressSegments"
+                            :key="seg.key"
+                            class="flex items-center gap-1.5"
+                        >
+                            <span
+                                class="size-2 rounded-full"
+                                :class="seg.class"
+                            ></span>
+                            {{ seg.label }} {{ c.counts[seg.key] }}
+                        </li>
+                        <li class="flex items-center gap-1.5">
+                            <span
+                                class="size-2 rounded-full bg-muted ring-1 ring-border"
+                            ></span>
+                            Not started {{ c.counts.not_started }}
+                        </li>
+                    </ul>
+                    <p class="mt-3 text-sm">
+                        Merit budget used:
+                        <span class="font-medium tabular-nums">{{
+                            formatMoney(c.merit_spent, c.currency)
+                        }}</span>
+                        of
+                        <span class="tabular-nums">{{
+                            formatMoney(c.merit_budget, c.currency)
+                        }}</span>
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <div
+            v-if="!tasks.length && !setup && !people && !pay && !cycles.length"
+            class="rounded-xl border border-dashed p-10 text-center"
+        >
+            <p class="font-medium">You're all caught up</p>
+            <p class="mt-1 text-sm text-muted-foreground">
+                Nothing needs your attention right now.
+            </p>
         </div>
     </div>
 </template>

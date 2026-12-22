@@ -686,7 +686,7 @@ function cancel() {
                                 <p
                                     v-for="(w, i) in row.warnings"
                                     :key="`w${i}`"
-                                    class="flex gap-1.5 text-amber-600 dark:text-amber-500"
+                                    class="flex gap-1.5 text-warning"
                                 >
                                     <AlertTriangle
                                         class="mt-0.5 size-3.5 shrink-0"

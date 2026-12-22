@@ -448,7 +448,7 @@ function usage(pool: Pool | undefined): number {
                         class="tabular-nums"
                         :class="
                             usage(pool.data) > 100
-                                ? 'font-medium text-red-600'
+                                ? 'font-medium text-destructive'
                                 : ''
                         "
                         >{{ companyMoney(pool.data.spent) }} of
@@ -459,7 +459,9 @@ function usage(pool: Pool | undefined): number {
                     <div
                         class="h-2 rounded-full"
                         :class="
-                            usage(pool.data) > 100 ? 'bg-red-500' : 'bg-primary'
+                            usage(pool.data) > 100
+                                ? 'bg-destructive'
+                                : 'bg-primary'
                         "
                         :style="{
                             width: `${Math.min(100, usage(pool.data))}%`,
@@ -572,9 +574,11 @@ function usage(pool: Pool | undefined): number {
             This cycle is {{ cycle.status }}; the worksheet is read-only.
         </p>
 
-        <div class="overflow-x-auto rounded-lg border">
+        <div class="max-h-[72vh] overflow-auto rounded-xl border bg-card">
             <table class="w-full text-sm">
-                <thead class="bg-muted/50 text-left text-muted-foreground">
+                <thead
+                    class="sticky top-0 z-10 bg-muted text-left text-muted-foreground shadow-[0_1px_0_var(--border)]"
+                >
                     <tr>
                         <th class="w-8 px-3 py-2">
                             <input
@@ -775,7 +779,7 @@ function usage(pool: Pool | undefined): number {
                                 <p
                                     v-for="flag in r.flags"
                                     :key="flag"
-                                    class="flex items-center justify-end gap-1 text-xs text-amber-600"
+                                    class="flex items-center justify-end gap-1 text-xs text-warning"
                                 >
                                     <AlertTriangle class="size-3" />
                                     {{ flagLabels[flag] ?? flag }}
@@ -788,7 +792,7 @@ function usage(pool: Pool | undefined): number {
                                     class="w-48 rounded-md border bg-transparent px-2 py-1 text-sm disabled:opacity-50"
                                     :class="
                                         r.needs_comment
-                                            ? 'border-amber-500'
+                                            ? 'border-warning'
                                             : 'border-input'
                                     "
                                     :placeholder="

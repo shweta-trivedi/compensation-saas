@@ -38,7 +38,7 @@ const statusLabel = { draft: 'Draft', open: 'Open', closed: 'Closed' };
 
         <div
             v-if="ratingCount === 0"
-            class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/40"
+            class="rounded-lg border border-warning/40 bg-warning-soft p-4 text-sm"
         >
             Set up your
             <Link :href="ratingsIndex()" class="font-medium underline"

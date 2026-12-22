@@ -867,7 +867,7 @@ const actionLabel: Record<string, string> = {
                                     </div>
                                     <div
                                         v-if="p.reason"
-                                        class="text-xs text-amber-600"
+                                        class="text-xs text-warning"
                                     >
                                         {{ p.reason }}
                                     </div>
@@ -911,7 +911,7 @@ const actionLabel: Record<string, string> = {
                                     }}</template>
                                     <span
                                         v-else-if="p.rating_text"
-                                        class="text-amber-600"
+                                        class="text-warning"
                                         title="Not on the rating scale"
                                         >“{{ p.rating_text }}”?</span
                                     >
@@ -995,7 +995,7 @@ const actionLabel: Record<string, string> = {
                         </p>
                     </div>
                 </div>
-                <p v-if="budget.missingRates" class="text-sm text-amber-600">
+                <p v-if="budget.missingRates" class="text-sm text-warning">
                     {{ budget.missingRates }} salaries have no exchange rate to
                     {{ cycle.currency }} and are not counted. Add the rates,
                     then refresh participants.
@@ -1121,7 +1121,7 @@ const actionLabel: Record<string, string> = {
                                                 :class="
                                                     (usage(row[pool.key]) ??
                                                         0) > 100
-                                                        ? 'font-medium text-red-600'
+                                                        ? 'font-medium text-destructive'
                                                         : ''
                                                 "
                                                 >({{
