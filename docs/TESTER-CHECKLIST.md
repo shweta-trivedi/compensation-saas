@@ -45,9 +45,17 @@ You don't need to know HR. Everything is set up for you, so you only play each p
 
 - [ ] **ALL-01** Log in with the email and password. → Dashboard opens with "Good morning/afternoon/evening, ‹name›".
 - [ ] **ALL-02** Wrong password. → Clear error message; you are not logged in.
-- [ ] **ALL-03** Sidebar shows only the menus this role should see (see each section below).
+- [ ] **ALL-03** The navy **top bar** shows only this role's menu:
+  - Manager: **Home · Pay review · People**
+  - Finance: **Home · Approvals · Pay ranges ▾**
+  - Executive: **Home**
+  - HR / Compensation: **Home · People ▾ · Pay setup ▾ · Reviews ▾** (HR also **Admin ▾ → Users**)
+  - Company Admin: the HR menu plus **Admin ▾ → Users, Company settings**
+- [ ] **ALL-03a** The current page is underlined in gold; menus with ▾ open a list with a short description per item; a breadcrumb bar under the top bar shows where you are (not on Home).
+- [ ] **ALL-03b** Home shows big **quick action** buttons for this role (e.g. Manager: "Plan my team's raises"; HR: Review cycles, Worksheets, Import employees, Salary bands).
+- [ ] **ALL-03c** On a phone-sized window the menu becomes a ☰ button that opens the same links.
 - [ ] **ALL-04** Open a page you should NOT see by typing its address (e.g. `/bands`, `/settings/users`). → "Forbidden" or redirect; no data shown.
-- [ ] **ALL-05** Avatar initials at bottom-left look right (e.g. "HR Admin (test)" → **HA**).
+- [ ] **ALL-05** Avatar initials at the top right look right, with your name and role next to them (e.g. "HR Admin (test)" → **HA**).
 - [ ] **ALL-06** Settings → Profile: change your name and save. → Success message; the new name appears in the sidebar.
 - [ ] **ALL-07** Settings → Appearance: switch Dark mode. → All text stays readable; switch back.
 - [ ] **ALL-08** Log out. → Back on the login page; the browser Back button does not show private data.
@@ -56,7 +64,7 @@ You don't need to know HR. Everything is set up for you, so you only play each p
 
 ## 3. Department Manager: Rohan Gupta (MGR1)
 
-Should see: Dashboard, Worksheet, Employees, Organization. Should **not** see: salary ranges, review-cycle setup, users.
+Should see: Home, Pay review, People. Should **not** see: salary ranges, review-cycle setup, users.
 
 - [ ] **MGR-01** Dashboard shows **"Plan increases for N people"**. Click it. → Worksheet opens on **My team**.
 - [ ] **MGR-02** Only Rohan's own team is listed (Aditya Sharma, Priya Nair, Ananya Das, Karthik Raman, …). Nobody from Sales or Finance.
@@ -98,7 +106,7 @@ Should see: Dashboard, Worksheet, Employees, Organization. Should **not** see: s
 
 ## 5. Finance Approver (FIN)
 
-Should see: Dashboard, Worksheet (To approve), budget figures. Should **not** see: employee setup, users.
+Should see: Home, Approvals, Pay ranges ▾, budget figures. Should **not** see: employee setup, users.
 
 - [ ] **FIN-01** Dashboard shows the rows waiting for Finance.
 - [ ] **FIN-02** Rows not yet approved by Kavya are **not** in Finance's list.

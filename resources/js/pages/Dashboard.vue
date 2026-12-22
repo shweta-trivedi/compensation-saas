@@ -12,6 +12,11 @@ import {
     TrendingUp,
     UserPlus,
     UsersRound,
+    CalendarRange,
+    ChartNoAxesColumn,
+    FileUp,
+    UserRoundPlus,
+    UserRound,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import PositionChart from '@/components/PositionChart.vue';
@@ -23,7 +28,13 @@ import { index as cyclesIndex, show as cycleShow } from '@/routes/cycles';
 import { create as newImport } from '@/routes/imports';
 import { index as organizationIndex } from '@/routes/organization';
 import { index as ratingsIndex } from '@/routes/ratings';
-import { show as worksheetShow } from '@/routes/worksheet';
+import { index as employeesIndex } from '@/routes/employees';
+import { index as usersIndex } from '@/routes/users';
+import {
+    index as worksheetIndex,
+    show as worksheetShow,
+} from '@/routes/worksheet';
+import { useAppNav } from '@/composables/useAppNav';
 
 type Task = {
     kind: 'plan' | 'approve';
@@ -137,6 +148,65 @@ const progressSegments = [
     { key: 'submitted', label: 'Waiting for approval', class: 'bg-primary/55' },
     { key: 'draft', label: 'Draft', class: 'bg-primary/25' },
 ] as const;
+
+// The few things this kind of user does most, one click from home.
+const { persona } = useAppNav();
+const quickActions = computed(() => {
+    switch (persona.value) {
+        case 'manager':
+            return [
+                {
+                    title: "Plan my team's raises",
+                    href: worksheetIndex(),
+                    icon: ClipboardList,
+                },
+                { title: 'People', href: employeesIndex(), icon: UserRound },
+            ];
+        case 'finance':
+            return [
+                {
+                    title: 'Review approvals',
+                    href: worksheetIndex(),
+                    icon: ClipboardCheck,
+                },
+                {
+                    title: 'Salary bands',
+                    href: bandsIndex(),
+                    icon: ChartNoAxesColumn,
+                },
+            ];
+        case 'viewer':
+            return [];
+        default:
+            return [
+                {
+                    title: 'Review cycles',
+                    href: cyclesIndex(),
+                    icon: CalendarRange,
+                },
+                {
+                    title: 'Worksheets',
+                    href: worksheetIndex(),
+                    icon: ClipboardList,
+                },
+                { title: 'Import employees', href: newImport(), icon: FileUp },
+                {
+                    title: 'Salary bands',
+                    href: bandsIndex(),
+                    icon: ChartNoAxesColumn,
+                },
+                ...(persona.value === 'admin'
+                    ? [
+                          {
+                              title: 'Invite a colleague',
+                              href: usersIndex(),
+                              icon: UserRoundPlus,
+                          },
+                      ]
+                    : []),
+            ];
+    }
+});
 </script>
 
 <template>
@@ -157,6 +227,26 @@ const progressSegments = [
             <p class="mt-1 text-sm text-white/70">
                 Here is what needs your attention today.
             </p>
+            <nav
+                v-if="quickActions.length"
+                class="relative z-10 mt-5 flex flex-wrap gap-2"
+                aria-label="Quick actions"
+            >
+                <Link
+                    v-for="(a, i) in quickActions"
+                    :key="a.title"
+                    :href="a.href"
+                    class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition"
+                    :class="
+                        i === 0
+                            ? 'bg-gold-sheen font-semibold text-[#142b4a] shadow-gold hover:brightness-105'
+                            : 'border border-white/20 bg-white/5 text-white hover:bg-white/15'
+                    "
+                >
+                    <component :is="a.icon" class="size-4" />
+                    {{ a.title }}
+                </Link>
+            </nav>
             <div
                 class="pointer-events-none absolute -right-6 -bottom-10 h-32 w-56 rounded-full border border-gold/25"
                 aria-hidden="true"
