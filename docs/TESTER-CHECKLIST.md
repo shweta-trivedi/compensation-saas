@@ -76,7 +76,7 @@ Should see: Dashboard, Worksheet, Employees, Organization. Should **not** see: s
 - [ ] **MGR-16** Upload a file with a wrong value (e.g. merit "abc"). → Clear error naming the row; **nothing** is saved.
 - [ ] **MGR-17** Click the history icon on a row. → The list of changes, with who made each one and when.
 - [ ] **MGR-18** Tick all rows → **Submit all**. → Status becomes **Waiting**; fields are locked.
-- [ ] **MGR-19** Employees page: Rohan can open his team's profiles. Check whether salaries are hidden or shown, as agreed in the product rules, and note what you see.
+- [ ] **MGR-19** **Employees** page: Rohan sees the employee list and profiles (names, jobs, managers) but **no salary, compa-ratio or pay history** anywhere outside the worksheet.
 
 ### Department Manager: James Whitaker (MGR2)
 
@@ -123,11 +123,31 @@ Should see: everything except billing and company settings.
 
 - [ ] **HR-06** **Review cycles → New**: create "Test cycle", effective date next April. → Opens as **Draft**.
 - [ ] **HR-07** **Settings tab**: budgets 4% merit / 1% promotion; turn Finance approval on; save. → Saved message.
-- [ ] **HR-08** **Merit grid tab**: the grid shows ratings × position (Below range … Above range). Enter a % in a cell → the cell turns blue (deeper = bigger). Use "Set min and max to guideline ± 1" → min/max fill in. Save.
+- [ ] **HR-08** **Merit grid tab** (view mode): the "How to read this grid" box explains rows, columns and boxes, with a gold **Example** sentence.
+- [ ] **HR-08a** Point at a box. → Its row and column light up in gold, and the sentence under the grid reads it in plain words (e.g. "Meets Expectations, Q1 (lowest quarter): suggest 5% raise…").
+- [ ] **HR-08b** Click **Edit grid** (or click a box). → Boxes become editable. Change a % → the colour updates (deeper blue = bigger raise). **Cancel** puts the old values back.
+- [ ] **HR-08c** "Set min and max to guideline ± 1" → **Apply** fills min/max. **Save grid** → saved message; back to view mode.
 - [ ] **HR-09** Enter min greater than max in a cell and save. → Clear error; nothing broken.
 - [ ] **HR-10** **Participants tab**: shows who is eligible and why others are not (e.g. joined after the cut-off, on leave, no salary).
 - [ ] **HR-11** **Launch / Open** the cycle. → Managers see it on their dashboard.
 - [ ] **HR-12** **Budget tab**: totals by manager; numbers match the worksheets.
+
+### Budget scenarios ("Demo review 2027" → **Scenarios** tab)
+
+- [ ] **SCN-01** The tab shows a dashed **Current plan** card (what managers entered) and the starter scenarios **5%**, **7%** and **10% + 10% promoted**.
+- [ ] **SCN-02** The "Total cost compared with the budget" bars: each scenario has a blue bar; the dark line is the budget; each row says **within** (green tick) or **over** (orange warning).
+- [ ] **SCN-03** Check one card by hand: 5% for everyone ≈ 5% of the payroll shown at the top (a little less if some people joined mid-year).
+- [ ] **SCN-04** **Quick add 7%** → a new "7% for everyone" card appears.
+- [ ] **SCN-05** **New scenario** → choose "A % for each rating" (e.g. Outstanding 10, Exceeds 7, Meets 4, Partially 0) → Add. → The card text describes it and the cost changes.
+- [ ] **SCN-06** Edit a scenario → "Promote a share of people": 10% of people, 12% raise. → "People promoted" shows about 10% of the eligible people; the Promotions line is not zero.
+- [ ] **SCN-07** "The merit grid × 1.2" → costs more than "× 1".
+- [ ] **SCN-08** Leave the % empty and save. → Clear message ("Enter the merit %"); nothing saved.
+- [ ] **SCN-09** **By department** on a card opens a table: cost and % of pay per department.
+- [ ] **SCN-10** Big raises (e.g. 25%) → "of which one-off lump sums" appears and "Above their range max" may show a number.
+- [ ] **SCN-11** **Use as merit grid** on "7% for everyone" → asks to confirm → the Merit grid tab now shows 7% (6–8%) in every box.
+- [ ] **SCN-12** Add scenarios until there are 8. → Quick add buttons are disabled / a clear limit message.
+- [ ] **SCN-13** Delete a scenario → it disappears; the Current plan card cannot be deleted.
+- [ ] **SCN-14** A Department Manager or Finance user opening the cycle's Scenarios link → Forbidden.
 
 ### Approving and closing ("Demo review 2027")
 
@@ -144,7 +164,7 @@ Should see: everything except billing and company settings.
 
 ## 7. Compensation Manager (CMP)
 
-- [ ] **CMP-01** Can manage salary bands, exchange rates, the rating scale and review cycles (same as HR-03 to HR-12).
+- [ ] **CMP-01** Can manage salary bands, exchange rates, the rating scale and review cycles (same as HR-03 to HR-12, and SCN-01 to SCN-13).
 - [ ] **CMP-02** **Cannot** give the HR final approval (no Approve button for the HR step).
 - [ ] **CMP-03** Cannot import employees or manage users.
 
