@@ -82,10 +82,9 @@
 }
 
 /*
- * Brand theme: Royal Blue for actions, Golden / Mustard for highlights, Deep Navy
- * sidebar, Teal for "good", on a light grey page with dark grey text.
- * Warning is a burnt orange so it never looks like the gold brand accent.
- * Status colours always come with text or an icon.
+ * Brand theme. Navy for structure and buttons, teal for data and links, gold for premium
+ * highlights, orange for attention (warnings), maroon for errors and danger, green for
+ * approved / within budget. Status colours always come with text or an icon.
  */
 :root {
     --background: #f5f7fa;
@@ -94,29 +93,29 @@
     --card-foreground: #263238;
     --popover: #ffffff;
     --popover-foreground: #263238;
-    --primary: #1f4fcc;
+    --primary: #0f766e;
     --primary-foreground: #ffffff;
-    --secondary: #e8eef8;
-    --secondary-foreground: #142b4a;
+    --secondary: #e3f2f0;
+    --secondary-foreground: #0b4f4a;
     --muted: #eef1f5;
     --muted-foreground: #5a6b78;
     --accent: #fbf5e1;
     --accent-foreground: #142b4a;
-    --destructive: #c62828;
-    --destructive-foreground: #c62828;
+    --destructive: #9f1d35;
+    --destructive-foreground: #9f1d35;
     --border: #dde3ea;
     --input: #cfd7e1;
-    --ring: #1f4fcc;
-    --success: #0f766e;
-    --success-soft: #e3f3f1;
-    --warning: #b4530a;
-    --warning-soft: #fdf0e4;
-    --danger-soft: #fcebeb;
-    --chart-1: #1f4fcc;
-    --chart-2: #0f766e;
+    --ring: #0f766e;
+    --success: #166534;
+    --success-soft: #e7f6ec;
+    --warning: #c2410c;
+    --warning-soft: #fff1e6;
+    --danger-soft: #fbeaec;
+    --chart-1: #0f766e;
+    --chart-2: #142b4a;
     --chart-3: #d4af37;
-    --chart-4: #142b4a;
-    --chart-5: #8e5bd0;
+    --chart-4: #c2410c;
+    --chart-5: #9f1d35;
     --radius: 0.7rem;
     --navy: #142b4a;
     --gold: #d4af37;
@@ -139,29 +138,29 @@
     --card-foreground: #e8edf3;
     --popover: #15243a;
     --popover-foreground: #e8edf3;
-    --primary: #6e95f0;
+    --primary: #3cc9b5;
     --primary-foreground: #0f1b2d;
-    --secondary: #1e3050;
-    --secondary-foreground: #e8edf3;
+    --secondary: #13302f;
+    --secondary-foreground: #d7f3ef;
     --muted: #1a2a42;
     --muted-foreground: #a3b1c2;
     --accent: #2b2714;
     --accent-foreground: #f1e2a8;
-    --destructive: #b33a3a;
-    --destructive-foreground: #f08a8a;
+    --destructive: #b8324c;
+    --destructive-foreground: #f4919f;
     --border: #253756;
     --input: #2e4263;
-    --ring: #6e95f0;
-    --success: #3fb8a9;
-    --success-soft: #12322f;
-    --warning: #f0a35e;
-    --warning-soft: #3a2716;
-    --danger-soft: #3a1a1d;
-    --chart-1: #6e95f0;
-    --chart-2: #3fb8a9;
+    --ring: #3cc9b5;
+    --success: #4ade80;
+    --success-soft: #10301f;
+    --warning: #fb923c;
+    --warning-soft: #3a2414;
+    --danger-soft: #3a1620;
+    --chart-1: #3cc9b5;
+    --chart-2: #a3b1c2;
     --chart-3: #e0c25a;
-    --chart-4: #a3b1c2;
-    --chart-5: #b48ee6;
+    --chart-4: #fb923c;
+    --chart-5: #f4919f;
     --navy: #1e3a60;
     --gold: #e0c25a;
     --gold-ink: #ecd17a;
@@ -180,13 +179,13 @@
 @utility bg-brand {
     background-image: linear-gradient(
         135deg,
-        #2c5fe0 0%,
-        #1f4fcc 45%,
-        #163a8f 100%
+        #14a090 0%,
+        #0f766e 55%,
+        #0b5a54 100%
     );
 }
 @utility bg-brand-v {
-    background-image: linear-gradient(0deg, #1a3f9e 0%, #3366e6 100%);
+    background-image: linear-gradient(0deg, #0b5a54 0%, #17a493 100%);
 }
 /* Polished gold: the one standout action and brand marks. */
 @utility bg-gold-sheen {
@@ -196,6 +195,17 @@
         #d4af37 50%,
         #b8912a 100%
     );
+}
+/* Gold into orange: premium, energetic accent text (on navy only). */
+@utility text-sunrise {
+    background-image: linear-gradient(
+        90deg,
+        #f0d77c 0%,
+        #d4af37 45%,
+        #f28c28 100%
+    );
+    background-clip: text;
+    color: transparent;
 }
 /* Navy hero band with a faint gold glow. */
 @utility bg-hero {

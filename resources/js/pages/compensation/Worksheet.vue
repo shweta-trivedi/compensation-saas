@@ -565,12 +565,7 @@ function usage(pool: Pool | undefined): number {
             <Button v-if="canSubmitAny" :disabled="busy" @click="doSubmit">
                 <Send class="size-4" /> Submit {{ scope() }}
             </Button>
-            <Button
-                v-if="canApproveAny"
-                :disabled="busy"
-                variant="gold"
-                @click="doApprove"
-            >
+            <Button v-if="canApproveAny" :disabled="busy" @click="doApprove">
                 <Check class="size-4" /> Approve {{ scope() }}
             </Button>
             <Button

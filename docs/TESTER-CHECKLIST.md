@@ -46,11 +46,11 @@ You don't need to know HR. Everything is set up for you, so you only play each p
 - [ ] **ALL-01** Log in with the email and password. → Dashboard opens with "Good morning/afternoon/evening, ‹name›".
 - [ ] **ALL-02** Wrong password. → Clear error message; you are not logged in.
 - [ ] **ALL-03** The navy **top bar** shows only this role's menu:
-  - Manager: **Home · Pay review · People**
-  - Finance: **Home · Approvals · Pay ranges ▾**
-  - Executive: **Home**
-  - HR / Compensation: **Home · People ▾ · Pay setup ▾ · Reviews ▾** (HR also **Admin ▾ → Users**)
-  - Company Admin: the HR menu plus **Admin ▾ → Users, Company settings**
+    - Manager: **Home · Pay review · People**
+    - Finance: **Home · Approvals · Pay ranges ▾**
+    - Executive: **Home**
+    - HR / Compensation: **Home · People ▾ · Pay setup ▾ · Reviews ▾** (HR also **Admin ▾ → Users**)
+    - Company Admin: the HR menu plus **Admin ▾ → Users, Company settings**
 - [ ] **ALL-03a** The current page is underlined in gold; menus with ▾ open a list with a short description per item; a breadcrumb bar under the top bar shows where you are (not on Home).
 - [ ] **ALL-03b** Home shows big **quick action** buttons for this role (e.g. Manager: "Plan my team's raises"; HR: Review cycles, Worksheets, Import employees, Salary bands).
 - [ ] **ALL-03c** On a phone-sized window the menu becomes a ☰ button that opens the same links.

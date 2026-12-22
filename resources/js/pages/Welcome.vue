@@ -274,7 +274,9 @@ const statusClass: Record<string, string> = {
                             class="mt-6 text-4xl leading-tight font-bold tracking-tight md:text-5xl lg:text-6xl"
                         >
                             Fair pay decisions,
-                            <span class="text-gold">made with confidence.</span>
+                            <span class="text-sunrise"
+                                >made with confidence.</span
+                            >
                         </h1>
                         <p class="mt-5 max-w-xl text-lg text-white/75">
                             A smarter, simpler way to manage employee pay,
@@ -668,7 +670,7 @@ const statusClass: Record<string, string> = {
                 >
                     <h2 class="text-3xl font-bold tracking-tight md:text-4xl">
                         Run your next pay review
-                        <span class="text-gold"
+                        <span class="text-sunrise"
                             >without the spreadsheet chaos.</span
                         >
                     </h2>

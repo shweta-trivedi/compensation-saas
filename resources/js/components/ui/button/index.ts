@@ -9,7 +9,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-brand text-white shadow-brand hover:brightness-110 active:brightness-95",
+          "bg-navy text-white shadow-sm hover:bg-[#1f3d66] active:bg-[#0e1f38] dark:hover:bg-[#28497a]",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:

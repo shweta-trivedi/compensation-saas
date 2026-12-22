@@ -9,7 +9,7 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "border-transparent bg-brand text-white [a&]:hover:brightness-110",
+          "border-transparent bg-navy text-white [a&]:hover:bg-[#1f3d66]",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
         destructive:
