@@ -18,10 +18,14 @@ use App\Domain\Imports\Jobs\CommitEmployeeImport;
 use App\Domain\Imports\Jobs\ValidateEmployeeImport;
 use App\Domain\Imports\Models\ImportBatch;
 use App\Domain\Imports\Parsing\DateParser;
+use App\Domain\Tenancy\Authorization\Roles;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantContext;
+use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Local demo only: fills a company with the sample employees, salary bands, exchange rates,
@@ -81,11 +85,60 @@ class DemoData extends Command
 
             $this->cycle($tenant, $sync);
 
+            $this->users($tenant);
+
             $this->newLine();
             $this->info('Done. Log in as the manager rohan.gupta@acme-demo.com to plan increases.');
 
             return self::SUCCESS;
         });
+    }
+
+    /** One login per role, all with this password. Managers match employees by email. */
+    public const PASSWORD = 'Test@12345';
+
+    /** @var list<array{string, string, string}> */
+    public const USERS = [
+        ['Company Admin (test)', 'admin@acme-demo.com', Roles::ORG_ADMIN],
+        ['HR Admin (test)', 'hr@acme-demo.com', Roles::HR_ADMIN],
+        ['Compensation Manager (test)', 'comp@acme-demo.com', Roles::COMP_MANAGER],
+        ['Rohan Gupta', 'rohan.gupta@acme-demo.com', Roles::DEPT_MANAGER],
+        ['James Whitaker', 'james.whitaker@acme-demo.com', Roles::DEPT_MANAGER],
+        ['Kavya Reddy', 'kavya.reddy@acme-demo.com', Roles::DEPT_MANAGER],
+        ['Finance Approver (test)', 'finance@acme-demo.com', Roles::FINANCE_APPROVER],
+        ['Executive Viewer (test)', 'exec@acme-demo.com', Roles::EXEC_VIEWER],
+    ];
+
+    /**
+     * Create or reset the test logins. A login that belongs to another company is left alone.
+     */
+    private function users(Tenant $tenant): void
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->setPermissionsTeamId($tenant->id);
+
+        $made = [];
+        foreach (self::USERS as [$name, $email, $role]) {
+            $user = User::query()->where('email', $email)->first();
+            if ($user !== null && $user->tenant_id !== $tenant->id) {
+                $this->warn("  {$email} belongs to another company, skipped");
+
+                continue;
+            }
+            $user ??= new User;
+            $user->forceFill([
+                'name' => $name,
+                'email' => $email,
+                'tenant_id' => $tenant->id,
+                'password' => Hash::make(self::PASSWORD),
+                'email_verified_at' => $user->email_verified_at ?? now(),
+            ])->save();
+            $user->syncRoles([$role]);
+            $made[] = $email;
+        }
+
+        $registrar->forgetCachedPermissions();
+        $this->line('  Test logins (password '.self::PASSWORD.'): '.implode(', ', $made));
     }
 
     /**
