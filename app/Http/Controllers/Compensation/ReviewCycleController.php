@@ -8,9 +8,11 @@ use App\Domain\Compensation\Cycles\CycleStatus;
 use App\Domain\Compensation\Cycles\MeritGrid;
 use App\Domain\Compensation\Cycles\ParticipantSync;
 use App\Domain\Compensation\Cycles\RatingScale;
+use App\Domain\Compensation\Cycles\ScenarioSimulator;
 use App\Domain\Compensation\Models\CycleBudget;
 use App\Domain\Compensation\Models\CycleEvent;
 use App\Domain\Compensation\Models\CycleParticipant;
+use App\Domain\Compensation\Models\CycleScenario;
 use App\Domain\Compensation\Models\MeritGridCell;
 use App\Domain\Compensation\Models\PerformanceRating;
 use App\Domain\Compensation\Models\ReviewCycle;
@@ -41,7 +43,7 @@ use Inertia\Response;
  */
 class ReviewCycleController extends Controller
 {
-    private const TABS = ['settings', 'grid', 'participants', 'budget', 'history'];
+    private const TABS = ['settings', 'grid', 'participants', 'budget', 'scenarios', 'history'];
 
     public function __construct(private readonly TenantContext $context) {}
 
@@ -134,6 +136,22 @@ class ReviewCycleController extends Controller
                 'rows' => $report->rows(),
                 'totals' => $report->totals(),
                 'missingRates' => $report->missingRates(),
+            ];
+        }
+
+        if ($tab === 'scenarios') {
+            $simulator = new ScenarioSimulator($cycle);
+            $props['simulation'] = [
+                'current' => $simulator->current(),
+                'scenarios' => $cycle->scenarios()->orderBy('id')->get()
+                    ->map(fn (CycleScenario $s) => [
+                        'id' => $s->id,
+                        'name' => $s->name,
+                        'settings' => $s->settings,
+                        'result' => $simulator->run($s->settings),
+                    ]),
+                'max' => ScenarioController::MAX_SCENARIOS,
+                'gridSpread' => ScenarioController::GRID_SPREAD,
             ];
         }
 

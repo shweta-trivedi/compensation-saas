@@ -145,12 +145,12 @@ Spec: [specs/P1.5-employee-profile.md](specs/P1.5-employee-profile.md). Added af
 | C-07 | Manager worksheet (spreadsheet-like grid: % or fixed increase, bonus, one-time award, live budget meter) | 24     | ✅ Done |
 | C-08 | Policy checks: above band max, over budget, outside guideline → justification required                   | 6      | ✅ Done |
 | C-09 | Approval workflow engine (configurable steps: Manager → HR → Finance), reusable for promotions           | 16     | ✅ Done |
-| C-10 | Budget scenario simulator ("what if 7% across Engineering?")                                             | 12     | ☐       |
+| C-10 | Budget scenario simulator ("what if 7% across Engineering?")                                             | 12     | ✅      |
 | C-11 | Off-cycle adjustments                                                                                    | 6      | ☐       |
 | C-12 | On cycle close: write approved changes to salary history (effective date)                                | 6      | ✅ Done |
 | C-13 | Compensation letters (templates + PDF, bulk generate)                                                    | 10     | ☐       |
 | C-14 | Reports & exports: increase distribution, budget utilisation, band penetration (Excel/CSV/PDF)           | 12     | ☐       |
-| C-15 | Calculation test suite with independently verified expected values                                       | 10     | ☐       |
+| C-15 | Calculation test suite with independently verified expected values                                       | 10     | ✅      |
 
 ---
 

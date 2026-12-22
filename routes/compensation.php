@@ -4,6 +4,7 @@ use App\Http\Controllers\Compensation\ExchangeRateController;
 use App\Http\Controllers\Compensation\RatingScaleController;
 use App\Http\Controllers\Compensation\ReviewCycleController;
 use App\Http\Controllers\Compensation\SalaryBandController;
+use App\Http\Controllers\Compensation\ScenarioController;
 use App\Http\Controllers\Compensation\WorksheetController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,13 @@ Route::middleware(['auth', 'verified', 'can:cycles.manage'])->prefix('compensati
     Route::post('cycles/{cycle}/refresh', [ReviewCycleController::class, 'refresh'])->name('cycles.refresh');
     Route::post('cycles/{cycle}/close', [ReviewCycleController::class, 'close'])->name('cycles.close');
     Route::delete('cycles/{cycle}', [ReviewCycleController::class, 'destroy'])->name('cycles.destroy');
+
+    Route::scopeBindings()->group(function () {
+        Route::post('cycles/{cycle}/scenarios', [ScenarioController::class, 'store'])->name('cycles.scenarios.store');
+        Route::put('cycles/{cycle}/scenarios/{scenario}', [ScenarioController::class, 'update'])->name('cycles.scenarios.update');
+        Route::delete('cycles/{cycle}/scenarios/{scenario}', [ScenarioController::class, 'destroy'])->name('cycles.scenarios.destroy');
+        Route::post('cycles/{cycle}/scenarios/{scenario}/apply', [ScenarioController::class, 'apply'])->name('cycles.scenarios.apply');
+    });
 });
 
 // Worksheet: who may see or change a row is decided per row (WorksheetAccess), not by one permission.

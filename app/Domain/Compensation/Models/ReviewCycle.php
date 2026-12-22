@@ -92,6 +92,14 @@ class ReviewCycle extends Model
         return $this->hasMany(CycleBudget::class);
     }
 
+    /**
+     * @return HasMany<CycleScenario, $this>
+     */
+    public function scenarios(): HasMany
+    {
+        return $this->hasMany(CycleScenario::class);
+    }
+
     public function isDraft(): bool
     {
         return $this->status === CycleStatus::Draft;

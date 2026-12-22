@@ -85,6 +85,8 @@ class DemoData extends Command
 
             $this->cycle($tenant, $sync);
 
+            $this->scenarios();
+
             $this->users($tenant);
 
             $this->newLine();
@@ -218,6 +220,26 @@ class DemoData extends Command
         $batch->refresh();
 
         $this->line("  Employees: sample imported ({$batch->status->value})");
+    }
+
+    /**
+     * Three starter budget scenarios on the demo cycle, if it has none.
+     */
+    private function scenarios(): void
+    {
+        $cycle = ReviewCycle::query()->where('name', self::CYCLE_NAME)->first();
+        if ($cycle === null || $cycle->scenarios()->exists()) {
+            return;
+        }
+
+        foreach ([
+            ['5% for everyone', ['merit_mode' => 'flat', 'merit_percent' => '5', 'promotion_mode' => 'none']],
+            ['7% for everyone', ['merit_mode' => 'flat', 'merit_percent' => '7', 'promotion_mode' => 'none']],
+            ['10% + 10% promoted', ['merit_mode' => 'flat', 'merit_percent' => '10', 'promotion_mode' => 'model', 'promotion_rate' => '10', 'promotion_increase' => '12']],
+        ] as [$name, $settings]) {
+            $cycle->scenarios()->create(['name' => $name, 'settings' => $settings]);
+        }
+        $this->line('  Budget scenarios: 5%, 7% and 10% + promotions added');
     }
 
     private function cycle(Tenant $tenant, ParticipantSync $sync): void

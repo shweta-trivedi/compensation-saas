@@ -3,6 +3,7 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import { Pencil, RefreshCw, Rocket, Search, Trash2, Undo2 } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
+import ScenarioSimulator from '@/components/compensation/ScenarioSimulator.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
@@ -28,7 +29,13 @@ import { index as ratingsIndex } from '@/routes/ratings';
 import { show as worksheetShow } from '@/routes/worksheet';
 import type { Paginated } from '@/types';
 
-type Tab = 'settings' | 'grid' | 'participants' | 'budget' | 'history';
+type Tab =
+    | 'settings'
+    | 'grid'
+    | 'participants'
+    | 'budget'
+    | 'scenarios'
+    | 'history';
 type PoolKey = 'merit' | 'promotion';
 type Option = { id: number; name: string };
 type Cell = { guideline: string; min: string; max: string };
@@ -124,6 +131,7 @@ const props = defineProps<{
         totals: Record<string, string | number>;
         missingRates: number;
     };
+    simulation?: InstanceType<typeof ScenarioSimulator>['$props']['simulation'];
     events?: {
         id: number;
         action: string;
@@ -147,6 +155,7 @@ const tabs: { key: Tab; label: string }[] = [
     { key: 'grid', label: 'Merit grid' },
     { key: 'participants', label: 'Participants' },
     { key: 'budget', label: 'Budget' },
+    { key: 'scenarios', label: 'Scenarios' },
     { key: 'history', label: 'History' },
 ];
 const tabHref = (tab: Tab) => show.url(props.cycle.id, { query: { tab } });
@@ -299,6 +308,53 @@ for (const r of props.ratings) {
 }
 const spread = ref('1');
 
+// View mode by default; editing starts with "Edit grid" (or straight away if empty).
+const gridEditing = ref(Object.keys(props.grid ?? {}).length === 0);
+const hovered = ref<{ rating: number; position: string } | null>(null);
+
+function resetCells(): void {
+    for (const r of props.ratings) {
+        for (const p of positions) {
+            const key = cellKey(r.id, p.key);
+            cells[key] = {
+                ...(props.grid?.[key] ?? { guideline: '', min: '', max: '' }),
+            };
+        }
+    }
+}
+
+function cancelGrid(): void {
+    resetCells();
+    gridEditing.value = false;
+}
+
+/** "Meets, in Q1 (lowest quarter): suggest 5%, anything from 4% to 6% without a reason." */
+function explainCell(ratingId: number, position: string): string {
+    const rating = props.ratings.find((r) => r.id === ratingId)?.label ?? '';
+    const pos = positions.find((x) => x.key === position);
+    const c = cells[cellKey(ratingId, position)];
+    const where = `${rating}, ${pos?.label} (${pos?.hint.toLowerCase()})`;
+    if (!c || c.guideline === '') {
+        return `${where}: no suggestion. Managers decide and write a reason.`;
+    }
+    const min = c.min === '' ? c.guideline : c.min;
+    const max = c.max === '' ? c.guideline : c.max;
+
+    return `${where}: suggest ${c.guideline}% raise. Anything from ${min}% to ${max}% needs no reason.`;
+}
+
+const gridExample = computed(() => {
+    for (const r of props.ratings) {
+        for (const p of positions) {
+            if (cells[cellKey(r.id, p.key)].guideline !== '') {
+                return explainCell(r.id, p.key);
+            }
+        }
+    }
+
+    return null;
+});
+
 // Heat map: one hue, light to deep, by the size of the guideline.
 const topGuideline = computed(() =>
     Math.max(1, ...Object.values(cells).map((c) => Number(c.guideline) || 0)),
@@ -349,7 +405,11 @@ function saveGrid(): void {
                 max: c.max === '' ? null : c.max,
             };
         });
-    router.put(gridRoute.url(props.cycle.id), { cells: list }, withBusy);
+    router.put(
+        gridRoute.url(props.cycle.id),
+        { cells: list },
+        { ...withBusy, onSuccess: () => (gridEditing.value = false) },
+    );
 }
 
 const gridErrors = computed(() =>
@@ -713,16 +773,61 @@ const actionLabel: Record<string, string> = {
                 first.
             </div>
             <template v-else>
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <p class="max-w-2xl text-sm text-muted-foreground">
-                        The suggested raise (%) for each rating and where the
-                        person sits in their pay range. Managers may give
-                        anything between <strong>min</strong> and
-                        <strong>max</strong> without a comment. Leave a cell
-                        empty for no suggestion.
-                    </p>
+                <section
+                    class="grid gap-4 rounded-2xl border border-border/70 bg-card p-5 shadow-card md:grid-cols-[1fr_auto]"
+                    aria-label="How to read the merit grid"
+                >
+                    <div>
+                        <h2 class="font-semibold">How to read this grid</h2>
+                        <ol class="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+                            <li class="flex gap-2.5">
+                                <span
+                                    class="flex size-6 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold"
+                                    >1</span
+                                >
+                                <span
+                                    ><strong>Rows</strong> are the performance
+                                    rating, best at the top.</span
+                                >
+                            </li>
+                            <li class="flex gap-2.5">
+                                <span
+                                    class="flex size-6 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold"
+                                    >2</span
+                                >
+                                <span
+                                    ><strong>Columns</strong> show where the
+                                    salary sits in its pay range: low (left) to
+                                    high (right).</span
+                                >
+                            </li>
+                            <li class="flex gap-2.5">
+                                <span
+                                    class="flex size-6 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold"
+                                    >3</span
+                                >
+                                <span
+                                    >Each box is the
+                                    <strong>suggested raise</strong>. The small
+                                    range below it is what a manager can give
+                                    without writing a reason.</span
+                                >
+                            </li>
+                        </ol>
+                        <p
+                            v-if="gridExample"
+                            class="mt-4 rounded-lg bg-gold-soft px-3 py-2 text-sm text-gold-ink"
+                        >
+                            <strong>Example:</strong> {{ gridExample }}
+                        </p>
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            Usually people low in their range with a good rating
+                            get the most, so they catch up; people already near
+                            the top get less.
+                        </p>
+                    </div>
                     <div
-                        class="flex items-center gap-2 text-xs text-muted-foreground"
+                        class="flex items-center gap-2 self-end text-xs text-muted-foreground"
                         aria-hidden="true"
                     >
                         Smaller raise
@@ -746,7 +851,7 @@ const actionLabel: Record<string, string> = {
                         ></span>
                         Bigger raise
                     </div>
-                </div>
+                </section>
                 <div
                     class="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-card"
                 >
@@ -763,7 +868,12 @@ const actionLabel: Record<string, string> = {
                                 <th
                                     v-for="p in positions"
                                     :key="p.key"
-                                    class="min-w-28 rounded-lg bg-navy px-2 py-2 text-center"
+                                    class="min-w-28 rounded-lg bg-navy px-2 py-2 text-center transition"
+                                    :class="
+                                        hovered?.position === p.key
+                                            ? 'ring-2 ring-gold'
+                                            : ''
+                                    "
                                 >
                                     <span
                                         class="block text-sm font-semibold text-white"
@@ -779,7 +889,12 @@ const actionLabel: Record<string, string> = {
                         <tbody>
                             <tr v-for="(r, i) in ratings" :key="r.id">
                                 <th
-                                    class="rounded-lg bg-muted/60 px-3 py-2 text-left font-semibold"
+                                    class="rounded-lg px-3 py-2 text-left font-semibold transition"
+                                    :class="
+                                        hovered?.rating === r.id
+                                            ? 'bg-gold-soft ring-2 ring-gold'
+                                            : 'bg-muted/60'
+                                    "
                                 >
                                     <span class="flex items-center gap-2">
                                         <span
@@ -792,75 +907,170 @@ const actionLabel: Record<string, string> = {
                                 <td
                                     v-for="p in positions"
                                     :key="p.key"
-                                    class="rounded-lg px-1.5 py-2 text-center transition-colors"
-                                    :class="
+                                    class="rounded-lg px-1.5 py-2 text-center transition"
+                                    :class="[
                                         cellShade(r.id, p.key) === 0
                                             ? 'border border-dashed border-border'
-                                            : ''
-                                    "
+                                            : '',
+                                        hovered?.rating === r.id &&
+                                        hovered?.position === p.key
+                                            ? 'ring-2 ring-gold'
+                                            : '',
+                                        !gridEditing && !closed
+                                            ? 'cursor-pointer'
+                                            : '',
+                                    ]"
                                     :style="cellStyle(r.id, p.key)"
+                                    :title="explainCell(r.id, p.key)"
+                                    @mouseenter="
+                                        hovered = {
+                                            rating: r.id,
+                                            position: p.key,
+                                        }
+                                    "
+                                    @mouseleave="hovered = null"
+                                    @click="!closed && (gridEditing = true)"
                                 >
-                                    <div
-                                        class="relative mx-auto w-20 text-navy dark:text-foreground"
-                                    >
-                                        <Input
-                                            v-model="
+                                    <template v-if="!gridEditing">
+                                        <span
+                                            v-if="
+                                                cells[cellKey(r.id, p.key)]
+                                                    .guideline !== ''
+                                            "
+                                            class="block text-xl font-bold text-navy dark:text-foreground"
+                                            >{{
                                                 cells[cellKey(r.id, p.key)]
                                                     .guideline
-                                            "
-                                            inputmode="decimal"
-                                            class="h-9 border-0 bg-transparent pr-5 text-center text-lg font-bold text-inherit shadow-none placeholder:text-muted-foreground/60 focus-visible:bg-card/20 dark:bg-transparent"
-                                            placeholder="–"
-                                            :disabled="closed"
-                                            :aria-label="`${r.label} ${p.label} guideline %`"
-                                        />
-                                        <span
-                                            class="pointer-events-none absolute top-2 right-1 text-xs font-semibold opacity-80"
-                                            >%</span
+                                            }}%</span
                                         >
-                                    </div>
-                                    <div
-                                        class="mt-1 flex items-center justify-center gap-1"
-                                    >
-                                        <Input
-                                            v-model="
-                                                cells[cellKey(r.id, p.key)].min
-                                            "
-                                            inputmode="decimal"
-                                            class="h-6 w-11 rounded-md border-0 bg-card/85 px-1 text-center text-xs text-foreground shadow-none"
-                                            placeholder="min"
-                                            :disabled="closed"
-                                            :aria-label="`${r.label} ${p.label} minimum %`"
-                                        />
                                         <span
-                                            class="text-xs text-muted-foreground"
-                                            >to</span
+                                            v-else
+                                            class="block text-xl text-muted-foreground"
+                                            >—</span
                                         >
-                                        <Input
-                                            v-model="
-                                                cells[cellKey(r.id, p.key)].max
+                                        <span
+                                            v-if="
+                                                cells[cellKey(r.id, p.key)]
+                                                    .guideline !== ''
                                             "
-                                            inputmode="decimal"
-                                            class="h-6 w-11 rounded-md border-0 bg-card/85 px-1 text-center text-xs text-foreground shadow-none"
-                                            placeholder="max"
-                                            :disabled="closed"
-                                            :aria-label="`${r.label} ${p.label} maximum %`"
-                                        />
-                                    </div>
+                                            class="mt-0.5 block text-xs text-navy/75 dark:text-muted-foreground"
+                                            >{{
+                                                cells[cellKey(r.id, p.key)]
+                                                    .min ||
+                                                cells[cellKey(r.id, p.key)]
+                                                    .guideline
+                                            }}–{{
+                                                cells[cellKey(r.id, p.key)]
+                                                    .max ||
+                                                cells[cellKey(r.id, p.key)]
+                                                    .guideline
+                                            }}%</span
+                                        >
+                                    </template>
+                                    <template v-else>
+                                        <div
+                                            class="relative mx-auto w-20 text-navy dark:text-foreground"
+                                        >
+                                            <Input
+                                                v-model="
+                                                    cells[cellKey(r.id, p.key)]
+                                                        .guideline
+                                                "
+                                                inputmode="decimal"
+                                                class="h-9 border-0 bg-transparent pr-5 text-center text-lg font-bold text-inherit shadow-none placeholder:text-muted-foreground/60 focus-visible:bg-card/20 dark:bg-transparent"
+                                                placeholder="–"
+                                                :disabled="closed"
+                                                :aria-label="`${r.label} ${p.label} guideline %`"
+                                            />
+                                            <span
+                                                class="pointer-events-none absolute top-2 right-1 text-xs font-semibold opacity-80"
+                                                >%</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="mt-1 flex items-center justify-center gap-1"
+                                        >
+                                            <Input
+                                                v-model="
+                                                    cells[cellKey(r.id, p.key)]
+                                                        .min
+                                                "
+                                                inputmode="decimal"
+                                                class="h-6 w-11 rounded-md border-0 bg-card/85 px-1 text-center text-xs text-foreground shadow-none"
+                                                placeholder="min"
+                                                :disabled="closed"
+                                                :aria-label="`${r.label} ${p.label} minimum %`"
+                                            />
+                                            <span
+                                                class="text-xs text-muted-foreground"
+                                                >to</span
+                                            >
+                                            <Input
+                                                v-model="
+                                                    cells[cellKey(r.id, p.key)]
+                                                        .max
+                                                "
+                                                inputmode="decimal"
+                                                class="h-6 w-11 rounded-md border-0 bg-card/85 px-1 text-center text-xs text-foreground shadow-none"
+                                                placeholder="max"
+                                                :disabled="closed"
+                                                :aria-label="`${r.label} ${p.label} maximum %`"
+                                            />
+                                        </div>
+                                    </template>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+                <p
+                    class="min-h-5 text-sm text-muted-foreground"
+                    aria-live="polite"
+                >
+                    <template v-if="hovered">{{
+                        explainCell(hovered.rating, hovered.position)
+                    }}</template>
+                    <template v-else
+                        >Point at a box to read it in plain words.</template
+                    >
+                </p>
                 <ul
                     v-if="gridErrors.length"
                     class="list-disc pl-5 text-sm text-destructive"
                 >
                     <li v-for="[k, m] in gridErrors" :key="k">{{ m }}</li>
                 </ul>
-                <div v-if="!closed" class="flex flex-wrap items-center gap-2">
+                <div
+                    v-if="!closed && !gridEditing"
+                    class="flex flex-wrap items-center gap-2"
+                >
+                    <Button @click="gridEditing = true">
+                        <Pencil class="size-4" /> Edit grid
+                    </Button>
+                    <span class="text-sm text-muted-foreground"
+                        >or try ideas first in the
+                        <Link
+                            :href="tabHref('scenarios')"
+                            class="font-medium text-primary underline-offset-4 hover:underline"
+                            >Scenarios</Link
+                        >
+                        tab.</span
+                    >
+                </div>
+                <div
+                    v-if="!closed && gridEditing"
+                    class="flex flex-wrap items-center gap-2"
+                >
                     <Button :disabled="busy" @click="saveGrid">
                         <Spinner v-if="busy" /> Save grid
+                    </Button>
+                    <Button
+                        v-if="Object.keys(grid ?? {}).length"
+                        variant="outline"
+                        :disabled="busy"
+                        @click="cancelGrid"
+                    >
+                        Cancel
                     </Button>
                     <span class="ml-4 text-sm text-muted-foreground"
                         >Set min and max to guideline ±</span
@@ -1248,6 +1458,13 @@ const actionLabel: Record<string, string> = {
         </div>
 
         <!-- History -->
+        <ScenarioSimulator
+            v-if="tab === 'scenarios' && simulation"
+            :cycle="cycle"
+            :ratings="ratings"
+            :simulation="simulation"
+        />
+
         <div v-if="tab === 'history' && events" class="rounded-lg border">
             <p
                 v-if="!events.length"
