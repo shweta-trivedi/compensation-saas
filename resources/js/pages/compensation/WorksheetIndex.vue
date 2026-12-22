@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/format';
 import Heading from '@/components/Heading.vue';
 import { index, show } from '@/routes/worksheet';
 
@@ -58,7 +59,7 @@ const viewLabel: Record<string, string> = {
                 <div>
                     <p class="font-medium">{{ c.name }}</p>
                     <p class="text-sm text-muted-foreground">
-                        Effective {{ c.effective_date }}
+                        Effective {{ formatDate(c.effective_date) }}
                     </p>
                 </div>
                 <p class="text-right text-sm text-muted-foreground">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router, usePage } from '@inertiajs/vue3';
+import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import {
     AlertTriangle,
     Check,
@@ -20,7 +21,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { positionClass } from '@/lib/bands';
-import { formatMoney } from '@/lib/imports';
 import {
     approve,
     exportMethod,
@@ -376,7 +376,7 @@ function usage(pool: Pool | undefined): number {
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading
                 :title="cycle.name"
-                :description="`Increases effective from ${cycle.effective_date}. Changes save as you go.`"
+                :description="`Increases effective from ${formatDate(cycle.effective_date)}. Changes save as you go.`"
             />
             <div class="flex flex-wrap gap-2">
                 <Button variant="outline" as-child>
@@ -892,7 +892,7 @@ function usage(pool: Pool | undefined): number {
                     }}</span>
                     <span class="text-muted-foreground">
                         · {{ e.user ?? 'System' }} ·
-                        {{ new Date(e.at).toLocaleString() }}</span
+                        {{ formatDateTime(e.at) }}</span
                     >
                     <template v-if="e.action === 'saved' && e.details.changes">
                         <span

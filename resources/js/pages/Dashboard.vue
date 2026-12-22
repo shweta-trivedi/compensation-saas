@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate, formatMoney } from '@/lib/format';
 import {
     ArrowRight,
     CheckCircle2,
@@ -16,7 +17,6 @@ import { computed } from 'vue';
 import PositionChart from '@/components/PositionChart.vue';
 import StatCard from '@/components/StatCard.vue';
 import { Button } from '@/components/ui/button';
-import { formatMoney } from '@/lib/imports';
 import { dashboard } from '@/routes';
 import { index as bandsIndex } from '@/routes/bands';
 import { index as cyclesIndex, show as cycleShow } from '@/routes/cycles';
@@ -362,7 +362,7 @@ const progressSegments = [
                             >{{ c.name }}</Link
                         >
                         <span class="text-xs text-muted-foreground"
-                            >effective {{ c.effective_date }}</span
+                            >effective {{ formatDate(c.effective_date) }}</span
                         >
                     </div>
                     <div

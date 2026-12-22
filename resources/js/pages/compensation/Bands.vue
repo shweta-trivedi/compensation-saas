@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router, usePage } from '@inertiajs/vue3';
+import { formatDate, formatMoney } from '@/lib/format';
 import { Download, Pencil, Plus, Trash2, Upload, X } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import Heading from '@/components/Heading.vue';
@@ -11,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { formatMoney } from '@/lib/imports';
 import {
     destroy,
     index,
@@ -165,7 +165,7 @@ function save(): void {
 function remove(band: Band): void {
     if (
         confirm(
-            `Delete the ${band.grade} · ${band.country_code} band from ${band.effective_from}?`,
+            `Delete the ${band.grade} · ${band.country_code} band from ${formatDate(band.effective_from)}?`,
         )
     ) {
         router.delete(destroy.url(band.id), { preserveScroll: true });
@@ -276,7 +276,8 @@ const fileName = ref<string | null>(null);
                         }}<template v-if="editing.job_family">
                             · {{ editing.job_family }}</template
                         >
-                        (from {{ editing.effective_from }})</template
+                        (from
+                        {{ formatDate(editing.effective_from) }})</template
                     >
                     <template v-else>Add a band</template>
                 </p>
@@ -470,8 +471,12 @@ const fileName = ref<string | null>(null);
                             {{ b.spread }}%
                         </td>
                         <td class="px-4 py-2 whitespace-nowrap">
-                            {{ b.effective_from }} →
-                            {{ b.effective_to ?? 'open' }}
+                            {{ formatDate(b.effective_from) }} →
+                            {{
+                                b.effective_to
+                                    ? formatDate(b.effective_to)
+                                    : 'open'
+                            }}
                             <Badge
                                 :variant="
                                     b.state === 'current'

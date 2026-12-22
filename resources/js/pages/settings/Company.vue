@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { formatDate } from '@/lib/format';
+import { computed, ref } from 'vue';
 import CompanyController from '@/actions/App/Http/Controllers/Settings/CompanyController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
@@ -18,11 +19,13 @@ const props = defineProps<{
         country_code: string;
         default_currency: string;
         timezone: string;
+        locale: string;
         status: string;
         trial_ends_at: string | null;
     };
     countries: CountryOption[];
     currencies: string[];
+    locales: { code: string; name: string }[];
 }>();
 
 defineOptions({
@@ -33,6 +36,25 @@ defineOptions({
 
 const country = ref(props.company.country_code);
 const currency = ref(props.company.default_currency);
+const localeChoice = ref(props.company.locale);
+
+// What the choice looks like, before saving.
+const sample = computed(() => {
+    try {
+        const money = new Intl.NumberFormat(localeChoice.value, {
+            style: 'currency',
+            currency: currency.value,
+            maximumFractionDigits: 0,
+        }).format(8113655);
+        const day = new Intl.DateTimeFormat(localeChoice.value, {
+            dateStyle: 'medium',
+        }).format(new Date(2027, 3, 1));
+
+        return `${money} · ${day}`;
+    } catch {
+        return '';
+    }
+});
 </script>
 
 <template>
@@ -51,7 +73,7 @@ const currency = ref(props.company.default_currency);
             Plan status:
             <Badge variant="secondary">{{ company.status }}</Badge>
             <span v-if="company.trial_ends_at"
-                >· trial ends {{ company.trial_ends_at }}</span
+                >· trial ends {{ formatDate(company.trial_ends_at) }}</span
             >
         </div>
 
@@ -120,6 +142,22 @@ const currency = ref(props.company.default_currency);
                     placeholder="e.g. Europe/London"
                 />
                 <InputError :message="errors.timezone" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="locale">Number and date format</Label>
+                <NativeSelect id="locale" v-model="localeChoice" name="locale">
+                    <option v-for="l in locales" :key="l.code" :value="l.code">
+                        {{ l.name }}
+                    </option>
+                </NativeSelect>
+                <p class="text-sm text-muted-foreground">
+                    Everyone in the company sees money and dates like this:
+                    <span class="font-medium text-foreground">{{
+                        sample
+                    }}</span>
+                </p>
+                <InputError :message="errors.locale" />
             </div>
 
             <Button :disabled="processing" data-test="update-company-button"

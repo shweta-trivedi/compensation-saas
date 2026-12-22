@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/format';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
@@ -106,7 +107,9 @@ const statusLabel = { draft: 'Draft', open: 'Open', closed: 'Closed' };
                                 >{{ c.name }}</Link
                             >
                         </td>
-                        <td class="px-4 py-2">{{ c.effective_date }}</td>
+                        <td class="px-4 py-2">
+                            {{ formatDate(c.effective_date) }}
+                        </td>
                         <td class="px-4 py-2 text-right tabular-nums">
                             {{ c.status === 'draft' ? '—' : c.eligible }}
                         </td>

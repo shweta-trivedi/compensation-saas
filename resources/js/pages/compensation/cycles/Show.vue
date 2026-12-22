@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import { Pencil, RefreshCw, Rocket, Search, Trash2, Undo2 } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import Heading from '@/components/Heading.vue';
@@ -12,7 +13,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { positionClass } from '@/lib/bands';
-import { formatMoney } from '@/lib/imports';
 import {
     budget as budgetRoute,
     close as closeRoute,
@@ -178,7 +178,7 @@ function doRefresh(): void {
 function doClose(): void {
     if (
         confirm(
-            `Close “${props.cycle.name}”? Approved increases become new salaries from ${props.cycle.effective_date}. This cannot be undone.`,
+            `Close “${props.cycle.name}”? Approved increases become new salaries from ${formatDate(props.cycle.effective_date)}. This cannot be undone.`,
         )
     ) {
         router.post(closeRoute.url(props.cycle.id), {}, withBusy);
@@ -279,12 +279,12 @@ function toggle(key: keyof Filters, value: string): void {
 
 // ---- Merit grid -------------------------------------------------------------
 const positions = [
-    { key: 'below', label: 'Below range' },
-    { key: 'q1', label: 'Q1' },
-    { key: 'q2', label: 'Q2' },
-    { key: 'q3', label: 'Q3' },
-    { key: 'q4', label: 'Q4' },
-    { key: 'above', label: 'Above range' },
+    { key: 'below', label: 'Below range', hint: 'Under the minimum' },
+    { key: 'q1', label: 'Q1', hint: 'Lowest quarter' },
+    { key: 'q2', label: 'Q2', hint: 'Up to midpoint' },
+    { key: 'q3', label: 'Q3', hint: 'Past midpoint' },
+    { key: 'q4', label: 'Q4', hint: 'Top quarter' },
+    { key: 'above', label: 'Above range', hint: 'Over the maximum' },
 ];
 const cellKey = (ratingId: number, position: string) =>
     `${ratingId}|${position}`;
@@ -298,6 +298,28 @@ for (const r of props.ratings) {
     }
 }
 const spread = ref('1');
+
+// Heat map: one hue, light to deep, by the size of the guideline.
+const topGuideline = computed(() =>
+    Math.max(1, ...Object.values(cells).map((c) => Number(c.guideline) || 0)),
+);
+
+function cellShade(ratingId: number, position: string): number {
+    const g = Number(cells[cellKey(ratingId, position)].guideline);
+
+    return Number.isFinite(g) && g > 0 ? g / topGuideline.value : 0;
+}
+
+function cellStyle(ratingId: number, position: string) {
+    const t = cellShade(ratingId, position);
+    if (t === 0) {
+        return {};
+    }
+
+    return {
+        background: `color-mix(in oklab, var(--primary) ${Math.round(6 + t * 36)}%, var(--card))`,
+    };
+}
 
 function applySpread(): void {
     const s = Number(spread.value);
@@ -413,7 +435,7 @@ const actionLabel: Record<string, string> = {
             <div class="flex items-start gap-3">
                 <Heading
                     :title="cycle.name"
-                    :description="`Increases effective from ${cycle.effective_date} · budgets in ${cycle.currency}`"
+                    :description="`Increases effective from ${formatDate(cycle.effective_date)} · budgets in ${cycle.currency}`"
                 />
                 <Badge
                     :variant="cycle.status === 'open' ? 'default' : 'outline'"
@@ -691,39 +713,95 @@ const actionLabel: Record<string, string> = {
                 first.
             </div>
             <template v-else>
-                <p class="text-sm text-muted-foreground">
-                    The guideline merit increase (%) for each rating and band
-                    position, with the range a manager may give without a
-                    comment. Empty cells give no guideline.
-                </p>
-                <div class="overflow-x-auto rounded-lg border">
-                    <table class="w-full text-sm">
-                        <thead class="bg-muted/50 text-muted-foreground">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <p class="max-w-2xl text-sm text-muted-foreground">
+                        The suggested raise (%) for each rating and where the
+                        person sits in their pay range. Managers may give
+                        anything between <strong>min</strong> and
+                        <strong>max</strong> without a comment. Leave a cell
+                        empty for no suggestion.
+                    </p>
+                    <div
+                        class="flex items-center gap-2 text-xs text-muted-foreground"
+                        aria-hidden="true"
+                    >
+                        Smaller raise
+                        <span
+                            class="h-2.5 w-28 rounded-full"
+                            style="
+                                background: linear-gradient(
+                                    90deg,
+                                    color-mix(
+                                        in oklab,
+                                        var(--primary) 10%,
+                                        var(--card)
+                                    ),
+                                    color-mix(
+                                        in oklab,
+                                        var(--primary) 42%,
+                                        var(--card)
+                                    )
+                                );
+                            "
+                        ></span>
+                        Bigger raise
+                    </div>
+                </div>
+                <div
+                    class="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-card"
+                >
+                    <table
+                        class="w-full border-separate border-spacing-1.5 text-sm"
+                    >
+                        <thead>
                             <tr>
-                                <th class="px-3 py-2 text-left font-medium">
-                                    Rating
+                                <th
+                                    class="min-w-44 px-3 pb-1 text-left align-bottom text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                                >
+                                    Rating ↓ · Position in pay range →
                                 </th>
                                 <th
                                     v-for="p in positions"
                                     :key="p.key"
-                                    class="px-3 py-2 font-medium"
+                                    class="min-w-28 rounded-lg bg-navy px-2 py-2 text-center"
                                 >
-                                    {{ p.label }}
+                                    <span
+                                        class="block text-sm font-semibold text-white"
+                                        >{{ p.label }}</span
+                                    >
+                                    <span
+                                        class="block text-[0.7rem] font-normal text-white/70"
+                                        >{{ p.hint }}</span
+                                    >
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y">
-                            <tr v-for="r in ratings" :key="r.id">
-                                <td class="px-3 py-2 font-medium">
-                                    {{ r.label }}
-                                </td>
+                        <tbody>
+                            <tr v-for="(r, i) in ratings" :key="r.id">
+                                <th
+                                    class="rounded-lg bg-muted/60 px-3 py-2 text-left font-semibold"
+                                >
+                                    <span class="flex items-center gap-2">
+                                        <span
+                                            class="flex size-6 shrink-0 items-center justify-center rounded-full bg-gold-sheen text-xs font-bold text-navy"
+                                            >{{ i + 1 }}</span
+                                        >
+                                        {{ r.label }}
+                                    </span>
+                                </th>
                                 <td
                                     v-for="p in positions"
                                     :key="p.key"
-                                    class="px-2 py-2"
+                                    class="rounded-lg px-1.5 py-2 text-center transition-colors"
+                                    :class="
+                                        cellShade(r.id, p.key) === 0
+                                            ? 'border border-dashed border-border'
+                                            : ''
+                                    "
+                                    :style="cellStyle(r.id, p.key)"
                                 >
                                     <div
-                                        class="flex flex-col items-center gap-1"
+                                        class="relative mx-auto w-20 text-navy dark:text-foreground"
                                     >
                                         <Input
                                             v-model="
@@ -731,37 +809,43 @@ const actionLabel: Record<string, string> = {
                                                     .guideline
                                             "
                                             inputmode="decimal"
-                                            class="h-8 w-20 text-center font-medium"
-                                            placeholder="%"
+                                            class="h-9 border-0 bg-transparent pr-5 text-center text-lg font-bold text-inherit shadow-none placeholder:text-muted-foreground/60 focus-visible:bg-card/20 dark:bg-transparent"
+                                            placeholder="–"
                                             :disabled="closed"
-                                            :aria-label="`${r.label} ${p.label} guideline`"
+                                            :aria-label="`${r.label} ${p.label} guideline %`"
                                         />
-                                        <div class="flex items-center gap-1">
-                                            <Input
-                                                v-model="
-                                                    cells[cellKey(r.id, p.key)]
-                                                        .min
-                                                "
-                                                inputmode="decimal"
-                                                class="h-7 w-14 text-center text-xs"
-                                                placeholder="min"
-                                                :disabled="closed"
-                                            />
-                                            <span
-                                                class="text-xs text-muted-foreground"
-                                                >–</span
-                                            >
-                                            <Input
-                                                v-model="
-                                                    cells[cellKey(r.id, p.key)]
-                                                        .max
-                                                "
-                                                inputmode="decimal"
-                                                class="h-7 w-14 text-center text-xs"
-                                                placeholder="max"
-                                                :disabled="closed"
-                                            />
-                                        </div>
+                                        <span
+                                            class="pointer-events-none absolute top-2 right-1 text-xs font-semibold opacity-80"
+                                            >%</span
+                                        >
+                                    </div>
+                                    <div
+                                        class="mt-1 flex items-center justify-center gap-1"
+                                    >
+                                        <Input
+                                            v-model="
+                                                cells[cellKey(r.id, p.key)].min
+                                            "
+                                            inputmode="decimal"
+                                            class="h-6 w-11 rounded-md border-0 bg-card/85 px-1 text-center text-xs text-foreground shadow-none"
+                                            placeholder="min"
+                                            :disabled="closed"
+                                            :aria-label="`${r.label} ${p.label} minimum %`"
+                                        />
+                                        <span
+                                            class="text-xs text-muted-foreground"
+                                            >to</span
+                                        >
+                                        <Input
+                                            v-model="
+                                                cells[cellKey(r.id, p.key)].max
+                                            "
+                                            inputmode="decimal"
+                                            class="h-6 w-11 rounded-md border-0 bg-card/85 px-1 text-center text-xs text-foreground shadow-none"
+                                            placeholder="max"
+                                            :disabled="closed"
+                                            :aria-label="`${r.label} ${p.label} maximum %`"
+                                        />
                                     </div>
                                 </td>
                             </tr>
@@ -1192,7 +1276,7 @@ const actionLabel: Record<string, string> = {
                     </span>
                     <span class="whitespace-nowrap text-muted-foreground"
                         >{{ e.user ?? 'System' }} ·
-                        {{ new Date(e.at).toLocaleString() }}</span
+                        {{ formatDateTime(e.at) }}</span
                     >
                 </li>
             </ul>

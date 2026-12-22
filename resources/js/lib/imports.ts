@@ -15,17 +15,5 @@ export function statusVariant(status: ImportStatus): BadgeVariant {
     }
 }
 
-export const formatDateTime = (iso: string | null): string =>
-    iso ? new Date(iso).toLocaleString() : '—';
-
-export function formatMoney(amount: string, currency: string): string {
-    try {
-        return new Intl.NumberFormat(undefined, {
-            style: 'currency',
-            currency,
-            maximumFractionDigits: 0,
-        }).format(Number(amount));
-    } catch {
-        return `${currency} ${amount}`;
-    }
-}
+// Kept for older imports; the company's format lives in lib/format.
+export { formatDateTime, formatMoney } from '@/lib/format';

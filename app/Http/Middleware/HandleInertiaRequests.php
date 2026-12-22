@@ -46,7 +46,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $user,
-                'tenant' => $tenant ? ['name' => $tenant->name, 'slug' => $tenant->slug] : null,
+                'tenant' => $tenant ? ['name' => $tenant->name, 'slug' => $tenant->slug, 'locale' => $tenant->locale()] : null,
                 'role' => $user instanceof User && $tenant
                     ? (Roles::labels()[$user->getRoleNames()->first() ?? ''] ?? null)
                     : null,

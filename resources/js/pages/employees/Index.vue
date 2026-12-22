@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { formatMoney } from '@/lib/format';
 import { Search, Upload } from '@lucide/vue';
 import { reactive, watch } from 'vue';
 import Heading from '@/components/Heading.vue';
@@ -9,7 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { positionClass } from '@/lib/bands';
-import { formatMoney } from '@/lib/imports';
 import { index, show } from '@/routes/employees';
 import { create as newImport } from '@/routes/imports';
 import type { Paginated } from '@/types';

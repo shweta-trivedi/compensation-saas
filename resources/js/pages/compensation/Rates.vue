@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router } from '@inertiajs/vue3';
+import { formatDate, formatNumber } from '@/lib/format';
 import { Trash2 } from '@lucide/vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
@@ -32,7 +33,9 @@ const today = new Date().toISOString().slice(0, 10);
 
 function remove(rate: Rate): void {
     if (
-        confirm(`Delete the ${rate.currency} rate from ${rate.effective_from}?`)
+        confirm(
+            `Delete the ${rate.currency} rate from ${formatDate(rate.effective_from)}?`,
+        )
     ) {
         router.delete(destroy.url(rate.id), { preserveScroll: true });
     }
@@ -120,10 +123,10 @@ function remove(rate: Rate): void {
                     <tr v-for="r in rates" :key="r.id">
                         <td class="px-4 py-2 font-medium">{{ r.currency }}</td>
                         <td class="px-4 py-2 text-right tabular-nums">
-                            {{ r.rate }}
+                            {{ formatNumber(r.rate, 6) }}
                         </td>
                         <td class="px-4 py-2">
-                            {{ r.effective_from }}
+                            {{ formatDate(r.effective_from) }}
                             <Badge
                                 v-if="r.in_use"
                                 variant="secondary"

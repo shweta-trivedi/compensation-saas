@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate, formatMoney } from '@/lib/format';
 import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { positionClass } from '@/lib/bands';
 import type { BandPosition } from '@/lib/bands';
-import { formatMoney } from '@/lib/imports';
 import { index, show } from '@/routes/employees';
 import { show as showImport } from '@/routes/imports';
 
@@ -82,7 +82,7 @@ defineOptions({
     layout: { breadcrumbs: [{ title: 'Employees', href: index() }] },
 });
 
-const date = (d: string | null) => (d ? new Date(d).toLocaleDateString() : '—');
+const date = (d: string | null) => formatDate(d);
 const years = (y: number | null) =>
     y === null ? '' : ` (${y} ${y === 1 ? 'year' : 'years'})`;
 const dash = (v: string | null | undefined) => v || '—';

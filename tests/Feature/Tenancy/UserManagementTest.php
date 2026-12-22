@@ -155,5 +155,37 @@ class UserManagementTest extends TestCase
 
         $this->assertSame('Renamed Co', $admin->tenant->fresh()->name);
         $this->assertSame('AUD', $admin->tenant->fresh()->default_currency);
+        // No format chosen yet: the country's usual one.
+        $this->assertSame('en-AU', $admin->tenant->fresh()->locale());
+    }
+
+    public function test_company_chooses_its_number_and_date_format()
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->patch(route('company.update'), [
+            'name' => 'Format Co',
+            'country_code' => 'IN',
+            'default_currency' => 'INR',
+            'timezone' => 'Asia/Kolkata',
+            'locale' => 'en-US',
+        ])->assertRedirect(route('company.edit'));
+
+        $tenant = $admin->tenant->fresh();
+        $this->assertSame('en-US', $tenant->locale());
+
+        // Every page gets it, so all screens format the same way.
+        $this->actingAs($admin)->get(route('company.edit'))
+            ->assertInertia(fn ($page) => $page
+                ->where('auth.tenant.locale', 'en-US')
+                ->where('company.locale', 'en-US'));
+
+        $this->actingAs($admin)->patch(route('company.update'), [
+            'name' => 'Format Co',
+            'country_code' => 'IN',
+            'default_currency' => 'INR',
+            'timezone' => 'Asia/Kolkata',
+            'locale' => 'xx-XX',
+        ])->assertSessionHasErrors('locale');
     }
 }

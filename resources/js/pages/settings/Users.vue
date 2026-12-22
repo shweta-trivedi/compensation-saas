@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router, usePage } from '@inertiajs/vue3';
+import { formatDateTime } from '@/lib/format';
 import { computed } from 'vue';
 import InvitationController from '@/actions/App/Http/Controllers/Settings/InvitationController';
 import UsersController from '@/actions/App/Http/Controllers/Settings/UsersController';
@@ -58,7 +59,7 @@ const roleLabel = (value: string | null): string =>
     props.roles.find((r) => r.value === value)?.label ?? '—';
 
 const formatDate = (iso: string | null): string =>
-    iso ? new Date(iso).toLocaleDateString() : 'Never';
+    iso ? formatDateTime(iso) : 'Never';
 
 function changeRole(user: CompanyUser, role: string) {
     router.patch(

@@ -13,6 +13,8 @@ export type User = {
 export type Tenant = {
     name: string;
     slug: string;
+    /** Number and date format, e.g. 'en-US'. */
+    locale: string;
 };
 
 export type Auth = {

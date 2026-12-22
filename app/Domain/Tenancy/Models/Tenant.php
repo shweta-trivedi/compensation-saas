@@ -2,6 +2,7 @@
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Tenancy\Locales;
 use App\Domain\Tenancy\TenantStatus;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -63,6 +64,19 @@ class Tenant extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * Number and date format, e.g. "en-US". Chosen in company settings, or the
+     * country's usual format.
+     */
+    public function locale(): string
+    {
+        $locale = $this->settings['locale'] ?? null;
+
+        return is_string($locale) && in_array($locale, Locales::codes(), true)
+            ? $locale
+            : Locales::defaultFor($this->country_code);
     }
 
     public function isAccessible(): bool

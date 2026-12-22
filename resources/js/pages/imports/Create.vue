@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { formatNumber } from '@/lib/format';
 import { Download, FileSpreadsheet } from '@lucide/vue';
 import { ref } from 'vue';
 import ImportController from '@/actions/App/Http/Controllers/ImportController';
@@ -49,7 +50,7 @@ const onPick = (e: Event) => {
                     fileName ?? 'Choose a CSV or Excel (.xlsx) file'
                 }}</span>
                 <span class="text-sm text-muted-foreground"
-                    >Up to 10 MB and {{ maxRows.toLocaleString() }} rows. The
+                    >Up to 10 MB and {{ formatNumber(maxRows, 0) }} rows. The
                     first row must be the column headings.</span
                 >
                 <input

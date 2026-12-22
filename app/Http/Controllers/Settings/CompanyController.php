@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Domain\Tenancy\Countries;
+use App\Domain\Tenancy\Locales;
 use App\Domain\Tenancy\TenantContext;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -26,11 +27,13 @@ class CompanyController extends Controller
                 'country_code' => $tenant->country_code,
                 'default_currency' => $tenant->default_currency,
                 'timezone' => $tenant->timezone,
+                'locale' => $tenant->locale(),
                 'status' => $tenant->status->label(),
                 'trial_ends_at' => $tenant->trial_ends_at?->toDateString(),
             ],
             'countries' => Countries::options(),
             'currencies' => Countries::currencies(),
+            'locales' => Locales::options(),
         ]);
     }
 
@@ -44,7 +47,13 @@ class CompanyController extends Controller
             'country_code' => ['required', 'string', Rule::in(Countries::codes())],
             'default_currency' => ['required', 'string', Rule::in(Countries::currencies())],
             'timezone' => ['required', 'string', 'timezone:all'],
+            'locale' => ['sometimes', 'string', Rule::in(Locales::codes())],
         ]);
+
+        if (isset($data['locale'])) {
+            $data['settings'] = [...$tenant->settings, 'locale' => $data['locale']];
+            unset($data['locale']);
+        }
 
         $tenant->update($data);
 
