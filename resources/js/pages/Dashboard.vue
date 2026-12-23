@@ -14,9 +14,6 @@ import {
     UsersRound,
     CalendarRange,
     ChartNoAxesColumn,
-    FileUp,
-    UserRoundPlus,
-    UserRound,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import PositionChart from '@/components/PositionChart.vue';
@@ -28,8 +25,6 @@ import { index as cyclesIndex, show as cycleShow } from '@/routes/cycles';
 import { create as newImport } from '@/routes/imports';
 import { index as organizationIndex } from '@/routes/organization';
 import { index as ratingsIndex } from '@/routes/ratings';
-import { index as employeesIndex } from '@/routes/employees';
-import { index as usersIndex } from '@/routes/users';
 import {
     index as worksheetIndex,
     show as worksheetShow,
@@ -143,11 +138,25 @@ const cycleTotal = (c: Cycle) =>
     c.counts.draft +
     c.counts.submitted +
     c.counts.approved;
+// Distinct colours per status; each is also named in the legend with its count.
 const progressSegments = [
-    { key: 'approved', label: 'Approved', class: 'bg-primary' },
-    { key: 'submitted', label: 'Waiting for approval', class: 'bg-primary/55' },
-    { key: 'draft', label: 'Draft', class: 'bg-primary/25' },
+    { key: 'approved', label: 'Approved', class: 'bg-emerald-600' },
+    { key: 'submitted', label: 'Waiting for approval', class: 'bg-amber-500' },
+    { key: 'draft', label: 'Draft', class: 'bg-indigo-500' },
 ] as const;
+
+// Second key figure: review progress when a cycle is open, otherwise who still needs a band.
+const openCycle = computed(() => props.cycles[0] ?? null);
+const planned = computed(() =>
+    openCycle.value
+        ? cycleTotal(openCycle.value) - openCycle.value.counts.not_started
+        : 0,
+);
+const outside = computed(() =>
+    props.pay
+        ? (props.pay.positions.below ?? 0) + (props.pay.positions.above ?? 0)
+        : 0,
+);
 
 // The few things this kind of user does most, one click from home.
 const { persona } = useAppNav();
@@ -160,7 +169,6 @@ const quickActions = computed(() => {
                     href: worksheetIndex(),
                     icon: ClipboardList,
                 },
-                { title: 'People', href: employeesIndex(), icon: UserRound },
             ];
         case 'finance':
             return [
@@ -168,11 +176,6 @@ const quickActions = computed(() => {
                     title: 'Review approvals',
                     href: worksheetIndex(),
                     icon: ClipboardCheck,
-                },
-                {
-                    title: 'Salary bands',
-                    href: bandsIndex(),
-                    icon: ChartNoAxesColumn,
                 },
             ];
         case 'viewer':
@@ -189,21 +192,6 @@ const quickActions = computed(() => {
                     href: worksheetIndex(),
                     icon: ClipboardList,
                 },
-                { title: 'Import employees', href: newImport(), icon: FileUp },
-                {
-                    title: 'Salary bands',
-                    href: bandsIndex(),
-                    icon: ChartNoAxesColumn,
-                },
-                ...(persona.value === 'admin'
-                    ? [
-                          {
-                              title: 'Invite a colleague',
-                              href: usersIndex(),
-                              icon: UserRoundPlus,
-                          },
-                      ]
-                    : []),
             ];
     }
 });
@@ -214,17 +202,23 @@ const quickActions = computed(() => {
 
     <div class="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-6">
         <div
-            class="relative overflow-hidden rounded-2xl bg-hero px-6 py-7 text-white shadow-card md:px-8"
+            class="relative overflow-hidden rounded-2xl border border-border/70 bg-card px-6 py-7 shadow-card md:px-8"
         >
+            <div
+                class="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(120%_120%_at_100%_0%,var(--gold-soft)_0%,transparent_60%)]"
+                aria-hidden="true"
+            ></div>
             <p
-                class="text-xs font-semibold tracking-[0.18em] text-gold uppercase"
+                class="relative text-xs font-semibold tracking-[0.18em] text-gold-ink uppercase"
             >
                 {{ company ?? 'Your company' }}
             </p>
-            <h1 class="mt-2 text-3xl font-bold tracking-tight">
+            <h1
+                class="relative mt-2 text-3xl font-bold tracking-tight text-navy dark:text-foreground"
+            >
                 {{ greeting }}, {{ firstName }}
             </h1>
-            <p class="mt-1 text-sm text-white/70">
+            <p class="relative mt-1 text-sm text-muted-foreground">
                 Here is what needs your attention today.
             </p>
             <nav
@@ -232,25 +226,19 @@ const quickActions = computed(() => {
                 class="relative z-10 mt-5 flex flex-wrap gap-2"
                 aria-label="Quick actions"
             >
-                <Link
+                <Button
                     v-for="(a, i) in quickActions"
                     :key="a.title"
-                    :href="a.href"
-                    class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition"
-                    :class="
-                        i === 0
-                            ? 'bg-gold-sheen font-semibold text-[#142b4a] shadow-gold hover:brightness-105'
-                            : 'border border-white/20 bg-white/5 text-white hover:bg-white/15'
-                    "
+                    as-child
+                    :variant="i === 0 ? 'default' : 'outline'"
+                    size="lg"
                 >
-                    <component :is="a.icon" class="size-4" />
-                    {{ a.title }}
-                </Link>
+                    <Link :href="a.href">
+                        <component :is="a.icon" class="size-4" />
+                        {{ a.title }}
+                    </Link>
+                </Button>
             </nav>
-            <div
-                class="pointer-events-none absolute -right-6 -bottom-10 h-32 w-56 rounded-full border border-gold/25"
-                aria-hidden="true"
-            ></div>
         </div>
 
         <!-- To do -->
@@ -365,6 +353,21 @@ const quickActions = computed(() => {
                     :icon="UsersRound"
                 />
                 <StatCard
+                    v-if="openCycle"
+                    label="Increases planned"
+                    :value="`${planned} of ${cycleTotal(openCycle)}`"
+                    :hint="`${openCycle.counts.not_started} not started · ${openCycle.counts.submitted} waiting for approval`"
+                    :icon="ClipboardList"
+                />
+                <StatCard
+                    v-else-if="pay && pay.noBand > 0"
+                    label="Need a salary band"
+                    :value="pay.noBand"
+                    hint="Add bands so they can be reviewed"
+                    :icon="ChartNoAxesColumn"
+                />
+                <StatCard
+                    v-else
                     label="New hires"
                     :value="people.newHires"
                     hint="Joined in the last 90 days"
@@ -384,9 +387,19 @@ const quickActions = computed(() => {
                 />
                 <StatCard
                     label="Outside their band"
-                    :value="`${(pay.positions.below ?? 0) + (pay.positions.above ?? 0)}`"
-                    :hint="`${belowShare}% below · ${aboveShare}% above`"
-                    :icon="belowShare >= aboveShare ? TrendingDown : TrendingUp"
+                    :value="outside"
+                    :hint="
+                        outside === 0
+                            ? 'Everyone is inside their range'
+                            : `${belowShare}% below · ${aboveShare}% above`
+                    "
+                    :icon="
+                        outside === 0
+                            ? CheckCircle2
+                            : belowShare >= aboveShare
+                              ? TrendingDown
+                              : TrendingUp
+                    "
                 />
             </template>
         </section>
@@ -452,11 +465,11 @@ const quickActions = computed(() => {
                             >{{ c.name }}</Link
                         >
                         <span class="text-xs text-muted-foreground"
-                            >effective {{ formatDate(c.effective_date) }}</span
+                            >Effective {{ formatDate(c.effective_date) }}</span
                         >
                     </div>
                     <div
-                        class="mt-3 flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-muted"
+                        class="mt-3 flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
                         role="img"
                         :aria-label="`${c.counts.approved} approved, ${c.counts.submitted} waiting, ${c.counts.draft} draft, ${c.counts.not_started} not started`"
                     >
@@ -470,7 +483,7 @@ const quickActions = computed(() => {
                         ></div>
                     </div>
                     <ul
-                        class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+                        class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground"
                     >
                         <li
                             v-for="seg in progressSegments"
@@ -478,16 +491,20 @@ const quickActions = computed(() => {
                             class="flex items-center gap-1.5"
                         >
                             <span
-                                class="size-2 rounded-full"
+                                class="size-2.5 rounded-full"
                                 :class="seg.class"
                             ></span>
-                            {{ seg.label }} {{ c.counts[seg.key] }}
+                            {{ seg.label }}
+                            <b class="tabular-nums">{{ c.counts[seg.key] }}</b>
                         </li>
                         <li class="flex items-center gap-1.5">
                             <span
-                                class="size-2 rounded-full bg-muted ring-1 ring-border"
+                                class="size-2.5 rounded-full bg-slate-200 ring-1 ring-slate-400"
                             ></span>
-                            Not started {{ c.counts.not_started }}
+                            Not started
+                            <b class="tabular-nums">{{
+                                c.counts.not_started
+                            }}</b>
                         </li>
                     </ul>
                     <p class="mt-3 text-sm">

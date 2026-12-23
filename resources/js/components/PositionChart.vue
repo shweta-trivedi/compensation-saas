@@ -91,16 +91,34 @@ const summary = computed(() =>
                     tabindex="0"
                 >
                     <div
-                        class="w-full max-w-14 rounded-t-[4px] bg-brand-v transition-opacity"
-                        :class="
-                            hovered && hovered !== b.key ? 'opacity-50' : ''
-                        "
-                        :style="{
-                            height: `${((positions[b.key] ?? 0) / max) * 100}%`,
-                            minHeight:
-                                (positions[b.key] ?? 0) > 0 ? '2px' : '0',
-                        }"
-                    ></div>
+                        class="flex h-full w-full max-w-14 flex-col items-center justify-end"
+                    >
+                        <!-- every bar is labelled, so a zero reads as zero -->
+                        <span
+                            class="mb-1 text-xs font-semibold tabular-nums"
+                            :class="
+                                (positions[b.key] ?? 0) > 0
+                                    ? 'text-foreground'
+                                    : 'text-muted-foreground'
+                            "
+                            >{{ positions[b.key] ?? 0 }}</span
+                        >
+                        <div
+                            v-if="(positions[b.key] ?? 0) > 0"
+                            class="w-full rounded-t-[4px] bg-brand-v transition-opacity"
+                            :class="
+                                hovered && hovered !== b.key ? 'opacity-50' : ''
+                            "
+                            :style="{
+                                height: `calc(${((positions[b.key] ?? 0) / max) * 100}% - 1.25rem)`,
+                                minHeight: '2px',
+                            }"
+                        ></div>
+                        <div
+                            v-else
+                            class="h-[2px] w-full rounded-full bg-muted-foreground/40"
+                        ></div>
+                    </div>
                     <div
                         v-if="hovered === b.key"
                         class="absolute bottom-full z-10 mb-1 rounded-md border bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-md"

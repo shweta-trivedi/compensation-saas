@@ -75,6 +75,23 @@ export function formatMoney(
     }
 }
 
+/** Short money for chart axes: 140000 + "USD" → "$140K" (India: "₹1.4L"). */
+export function formatMoneyShort(
+    amount: string | number,
+    currency: string,
+): string {
+    try {
+        return numberFormat(`short-${currency}`, {
+            style: 'currency',
+            currency,
+            notation: 'compact',
+            maximumFractionDigits: 1,
+        }).format(Number(amount));
+    } catch {
+        return `${currency} ${amount}`;
+    }
+}
+
 /** Plain number with grouping: 1234567 → "1,234,567". */
 export function formatNumber(
     value: string | number | null | undefined,

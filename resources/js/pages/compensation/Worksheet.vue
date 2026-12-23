@@ -8,19 +8,29 @@ import {
     History,
     Search,
     Send,
+    TrendingUp,
     Undo2,
     Upload,
     X,
 } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
+import CareerLadder from '@/components/compensation/CareerLadder.vue';
+import PromotionPreview from '@/components/compensation/PromotionPreview.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { positionClass } from '@/lib/bands';
+import type { Ladder } from '@/lib/ladder';
 import {
     approve,
     exportMethod,
@@ -118,6 +128,7 @@ const props = defineProps<{
               at: string;
           }[]
         | null;
+    ladder?: (Ladder & { participant_id: number }) | null;
 }>();
 
 defineOptions({
@@ -360,6 +371,35 @@ const fieldLabel: Record<string, string> = {
     comment: 'Comment',
 };
 
+// ---- Promotion panel: preview card and career ladder -------------------------
+const ladderFor = ref<number | null>(null);
+const ladderRow = computed(
+    () => props.rows.data.find((r) => r.id === ladderFor.value) ?? null,
+);
+const ladderData = computed(() =>
+    props.ladder && props.ladder.participant_id === ladderFor.value
+        ? props.ladder
+        : null,
+);
+function openLadder(row: Row): void {
+    ladderFor.value = row.id;
+    router.reload({ only: ['ladder'], data: { ladder: row.id } });
+}
+const ladderTarget = computed(() => {
+    const r = ladderRow.value;
+    if (!r) {
+        return null;
+    }
+    const salary = r.new_salary ?? r.salary;
+
+    return {
+        gradeId: r.new_grade_id,
+        salary: salary !== null ? Number(salary) : null,
+    };
+});
+const gradeCode = (id: number | null) =>
+    props.grades.find((g) => g.id === id)?.code ?? '—';
+
 function usage(pool: Pool | undefined): number {
     if (!pool || Number(pool.budget) <= 0) {
         return 0;
@@ -518,7 +558,7 @@ function usage(pool: Pool | undefined): number {
                     class="rounded-lg px-4 py-1.5 text-sm transition"
                     :class="
                         view === v
-                            ? 'bg-navy font-semibold text-white shadow-sm'
+                            ? 'bg-gold font-semibold text-navy shadow-sm'
                             : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     "
                     @click="
@@ -764,6 +804,19 @@ function usage(pool: Pool | undefined): number {
                                         {{ g.code }}
                                     </option>
                                 </NativeSelect>
+                                <button
+                                    type="button"
+                                    class="mt-1.5 flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                    :aria-label="`Career ladder for ${r.name}`"
+                                    @click="openLadder(r)"
+                                >
+                                    <TrendingUp class="size-3.5" />
+                                    {{
+                                        r.new_grade_id
+                                            ? 'See promotion'
+                                            : 'Career ladder'
+                                    }}
+                                </button>
                             </td>
                             <td class="px-3 py-2">
                                 <Input
@@ -908,5 +961,123 @@ function usage(pool: Pool | undefined): number {
                 </li>
             </ul>
         </div>
+
+        <Sheet
+            :open="ladderFor !== null"
+            @update:open="(open: boolean) => !open && (ladderFor = null)"
+        >
+            <SheetContent
+                side="right"
+                class="w-full gap-0 overflow-y-auto p-0 sm:max-w-3xl"
+            >
+                <div class="bg-hero px-6 py-4 pr-12 text-white">
+                    <SheetTitle class="text-lg font-bold text-white">
+                        {{ ladderRow?.name ?? 'Career ladder' }}
+                    </SheetTitle>
+                    <SheetDescription class="text-sm text-white/75">
+                        <template v-if="ladderRow"
+                            >{{ ladderRow.job_title ?? 'No job title' }} ·
+                            {{ ladderRow.grade ?? 'No grade' }}
+                            {{ ladderRow.country ?? '' }}</template
+                        >
+                    </SheetDescription>
+                </div>
+
+                <div v-if="ladderRow" class="flex flex-col gap-5 p-6">
+                    <!-- plan the promotion right here -->
+                    <div
+                        class="flex flex-wrap items-end gap-3 rounded-xl border border-border/70 p-4"
+                    >
+                        <label class="grid gap-1 text-sm">
+                            <span class="font-medium">Promotion amount</span>
+                            <Input
+                                v-model="drafts[ladderRow.id].promotion_amount"
+                                inputmode="decimal"
+                                class="h-9 w-40 text-right"
+                                :placeholder="ladderRow.currency ?? 'Amount'"
+                                :disabled="!ladderRow.can.edit"
+                                @change="onPromotion(ladderRow)"
+                            />
+                        </label>
+                        <label class="grid gap-1 text-sm">
+                            <span class="font-medium">New grade</span>
+                            <NativeSelect
+                                v-model="drafts[ladderRow.id].new_grade_id"
+                                class="h-9 w-40"
+                                :disabled="!ladderRow.can.edit"
+                                @change="onPromotion(ladderRow)"
+                            >
+                                <option value="">
+                                    Same grade ({{
+                                        gradeCode(ladderRow.grade_id)
+                                    }})
+                                </option>
+                                <option
+                                    v-for="g in grades"
+                                    :key="g.id"
+                                    :value="String(g.id)"
+                                    :disabled="g.id === ladderRow.grade_id"
+                                >
+                                    {{ g.code }}
+                                </option>
+                            </NativeSelect>
+                        </label>
+                        <Spinner
+                            v-if="savingRow === ladderRow.id"
+                            class="mb-2"
+                        />
+                        <p class="basis-full text-xs text-muted-foreground">
+                            New salary includes merit, promotion and adjustment.
+                            <template v-if="!ladderRow.can.edit"
+                                >You can't change this row.</template
+                            >
+                        </p>
+                        <InputError
+                            v-if="errorRow === ladderRow.id"
+                            :message="
+                                errors.new_grade_id ?? errors.promotion_amount
+                            "
+                            class="basis-full"
+                        />
+                    </div>
+
+                    <div
+                        v-if="!ladderData"
+                        class="flex items-center gap-2 p-6 text-sm text-muted-foreground"
+                    >
+                        <Spinner /> Loading the ladder…
+                    </div>
+                    <template v-else>
+                        <PromotionPreview
+                            :ladder="ladderData"
+                            :name="ladderRow.name"
+                            :new-salary="ladderTarget?.salary ?? null"
+                            :new-grade-id="ladderRow.new_grade_id"
+                        />
+                        <div>
+                            <h3
+                                class="mb-2 font-semibold text-navy dark:text-foreground"
+                            >
+                                Career ladder
+                            </h3>
+                            <CareerLadder
+                                :ladder="ladderData"
+                                :name="ladderRow.name"
+                                :target="ladderTarget"
+                            />
+                            <p
+                                v-if="!ladderData.show_people"
+                                class="mt-3 text-xs text-muted-foreground"
+                            >
+                                Other people's salaries are private, so each
+                                grade shows only the median, and only when at
+                                least {{ ladderData.min_peers }} people share
+                                it.
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </SheetContent>
+        </Sheet>
     </div>
 </template>

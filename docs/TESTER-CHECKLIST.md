@@ -51,8 +51,8 @@ You don't need to know HR. Everything is set up for you, so you only play each p
     - Executive: **Home**
     - HR / Compensation: **Home · People ▾ · Pay setup ▾ · Reviews ▾** (HR also **Admin ▾ → Users**)
     - Company Admin: the HR menu plus **Admin ▾ → Users, Company settings**
-- [ ] **ALL-03a** The current page is underlined in gold; menus with ▾ open a list with a short description per item; a breadcrumb bar under the top bar shows where you are (not on Home).
-- [ ] **ALL-03b** Home shows big **quick action** buttons for this role (e.g. Manager: "Plan my team's raises"; HR: Review cycles, Worksheets, Import employees, Salary bands).
+- [ ] **ALL-03a** The current page is bold with a gold underline; menus with ▾ open a list with a short description per item; a breadcrumb bar under the top bar shows where you are (not on Home).
+- [ ] **ALL-03b** Home shows one gold **main action** for this role (e.g. Manager: "Plan my team's raises"; HR: gold Review cycles plus an outlined Worksheets button).
 - [ ] **ALL-03c** On a phone-sized window the menu becomes a ☰ button that opens the same links.
 - [ ] **ALL-04** Open a page you should NOT see by typing its address (e.g. `/bands`, `/settings/users`). → "Forbidden" or redirect; no data shown.
 - [ ] **ALL-05** Avatar initials at the top right look right, with your name and role next to them (e.g. "HR Admin (test)" → **HA**).
@@ -91,6 +91,19 @@ Should see: Home, Pay review, People. Should **not** see: salary ranges, review-
 - [ ] **MGR-20** James sees **only** his Sales team (Olivia Bennett, Harry Evans, Emily Clarke, …), not Rohan's.
 - [ ] **MGR-21** His team's pay is in **GBP (£)** and amounts look right.
 - [ ] **MGR-22** Plan raises for 2 people and submit only those 2 (tick them). → Only those 2 become Waiting.
+
+### Career ladder and promotion preview (PRO)
+
+Profile checks as HR; worksheet checks as Rohan (MGR1).
+
+- [ ] **PRO-01** HR → Employees → any employee with a grade. → **Career ladder** section: senior grades on top, a teal range bar per grade with a dark middle mark, a navy dot with the person's initials on today's grade, small initial dots for the others.
+- [ ] **PRO-02** Point at (or Tab to) a bar or dot. → A dark label shows the range or amount.
+- [ ] **PRO-03** **Show as table**. → Min, middle, max, number of others and their median per grade.
+- [ ] **PRO-04** Rohan, worksheet: click **Career ladder** under Promotion. → A panel slides in from the right: navy header, promotion fields, a **Today** card, the ladder.
+- [ ] **PRO-05** In the panel, enter a promotion amount and a higher grade. → Card says **Promotion**, new salary, +x%, Within/Below/Above range, compa-ratio, gap to the median; on the ladder a gold dot moves to the new grade and a dashed ring stays at today.
+- [ ] **PRO-06** Promotion that passes the new grade's max. → Red **Above range** and how far above the max.
+- [ ] **PRO-07** Others on Rohan's ladder: no initials or single salaries; only a grey diamond (median) for grades with 3+ others; a note explains why.
+- [ ] **PRO-08** Rohan opens an employee profile. → No Career ladder (no pay outside the worksheet).
 
 ---
 

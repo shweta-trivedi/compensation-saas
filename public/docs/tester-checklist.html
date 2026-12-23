@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Compensation SaaS QA checklist</title>
+        <meta
+            name="claude:search"
+            content="A QA handover page for a compensation and pay-review web app: what is in this build, the test logins for each role, a tick-off test checklist grouped by role and feature with progress per section, and the known limits. Navy title band with gold progress and teal ticks. Also called a test plan, release test checklist or QA sign-off sheet."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                color-scheme: light dark;
+                --bg: light-dark(#f5f7fa, #0f1b2d);
+                --card: light-dark(#fff, #15243a);
+                --ink: light-dark(#263238, #e8edf3);
+                --mute: light-dark(#5a6b78, #a3b1c2);
+                --line: light-dark(#dde3ea, #253756);
+                --navy: #142b4a;
+                --gold: #d4af37;
+                --teal: light-dark(#0f766e, #3cc9b5);
+                --warn: light-dark(#c2410c, #fb923c);
+                --soft: light-dark(#e3f2f0, #13302f);
+            }
+            :root[data-theme='light'] {
+                color-scheme: light;
+            }
+            :root[data-theme='dark'] {
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                min-width: 0;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font:
+                    16px/1.55 'Instrument Sans',
+                    system-ui,
+                    sans-serif;
+                overflow-x: clip;
+            }
+            h1,
+            h2,
+            h3 {
+                font-weight: 700;
+                line-height: 1.1;
+                margin: 0;
+            }
+            .scroll {
+                overflow-x: auto;
+            }
+            .scroll a {
+                flex: none;
+            }
+            code {
+                overflow-wrap: anywhere;
+                font-size: 0.92em;
+                background: var(--soft);
+                padding: 1px 5px;
+                border-radius: 4px;
+            }
+            html {
+                scroll-padding-top: 72px;
+            }
+            .band {
+                padding-block: clamp(24px, 4vw, 52px);
+                padding-inline: max(5vw, 16px);
+            }
+            .in {
+                max-width: 1240px;
+                margin: auto;
+            }
+            .top {
+                background: var(--navy);
+                color: #fff;
+            }
+            .top h1 {
+                font-size: clamp(32px, 5vw, 50px);
+            }
+            .top p {
+                max-width: 72ch;
+                margin: 0.7em 0 0;
+                color: #cfd8e6;
+            }
+            .kpi {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 14px;
+                margin-top: 26px;
+            }
+            .kpi div {
+                border-top: 3px solid var(--gold);
+                padding-top: 8px;
+            }
+            .kpi b {
+                display: block;
+                font-size: clamp(28px, 4vw, 40px);
+                line-height: 1;
+            }
+            .kpi span {
+                color: #cfd8e6;
+                font-size: 14px;
+            }
+            nav {
+                display: flex;
+                gap: 6px;
+                padding: 10px max(5vw, 16px);
+                background: var(--card);
+                border-bottom: 1px solid var(--line);
+            }
+            @media (min-width: 900px) {
+                nav {
+                    position: sticky;
+                    top: 0;
+                    z-index: 5;
+                }
+            }
+            nav a {
+                color: var(--ink);
+                text-decoration: none;
+                font-size: 14px;
+                padding: 10px 12px;
+                border-radius: 8px;
+            }
+            nav a:hover,
+            nav a:focus-visible {
+                background: var(--soft);
+                outline: 2px solid var(--teal);
+            }
+            h2 {
+                font-size: clamp(24px, 3vw, 32px);
+                margin-bottom: 12px;
+            }
+            .lead {
+                max-width: 72ch;
+                color: var(--mute);
+                margin: 0 0 20px;
+            }
+            .done {
+                display: grid;
+                grid-template-columns: repeat(
+                    auto-fit,
+                    minmax(min(100%, 300px), 1fr)
+                );
+                gap: 1px;
+                background: var(--line);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            .done div {
+                background: var(--card);
+                padding: 14px 16px;
+            }
+            .done h3 {
+                font-size: 17px;
+                margin-bottom: 4px;
+            }
+            .done p {
+                margin: 0;
+                color: var(--mute);
+                font-size: 15px;
+            }
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                overflow: hidden;
+                font-size: 15px;
+            }
+            th,
+            td {
+                text-align: left;
+                padding: 10px 12px;
+                border-bottom: 1px solid var(--line);
+                vertical-align: top;
+            }
+            th {
+                background: var(--navy);
+                color: #fff;
+                font-weight: 600;
+            }
+            .words {
+                display: grid;
+                grid-template-columns: repeat(
+                    auto-fit,
+                    minmax(min(100%, 280px), 1fr)
+                );
+                gap: 12px;
+                margin-top: 20px;
+            }
+            .words div {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 12px 14px;
+                font-size: 15px;
+            }
+            .words b {
+                display: block;
+            }
+            .row {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .bar {
+                height: 12px;
+                background: var(--line);
+                border-radius: 6px;
+                overflow: hidden;
+                margin: 8px 0 22px;
+            }
+            .bar i {
+                display: block;
+                height: 100%;
+                background: var(--gold);
+                width: 0;
+                transition: width 0.2s;
+            }
+            section.t {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                margin-bottom: 16px;
+                padding: 16px 18px;
+            }
+            section.t > div {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                align-items: baseline;
+            }
+            section.t h3 {
+                font-size: 20px;
+            }
+            section.t small {
+                color: var(--mute);
+                font-size: 14px;
+            }
+            section.t small.full {
+                color: var(--teal);
+                font-weight: 600;
+            }
+            .pre {
+                margin: 8px 0;
+                color: var(--mute);
+                font-size: 15px;
+            }
+            label {
+                display: flex;
+                gap: 12px;
+                align-items: flex-start;
+                padding: 9px 0;
+                border-top: 1px solid var(--line);
+                cursor: pointer;
+            }
+            input[type='checkbox'] {
+                width: 22px;
+                height: 22px;
+                flex: none;
+                margin-top: 1px;
+                accent-color: var(--teal);
+            }
+            input:focus-visible {
+                outline: 3px solid var(--teal);
+                outline-offset: 2px;
+            }
+            label:has(input:checked) .what {
+                color: var(--mute);
+                text-decoration: line-through;
+            }
+            .id {
+                display: inline-block;
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--navy);
+                background: light-dark(#fbf3d9, #e0c25a);
+                border-radius: 5px;
+                padding: 1px 6px;
+                margin-right: 6px;
+            }
+            .exp {
+                display: block;
+                font-size: 14px;
+                color: var(--mute);
+            }
+            .known li {
+                margin-bottom: 10px;
+                max-width: 80ch;
+            }
+            .known b {
+                color: var(--warn);
+            }
+            button {
+                font:
+                    600 15px 'Instrument Sans',
+                    sans-serif;
+                min-height: 44px;
+                padding: 0 16px;
+                border-radius: 10px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--ink);
+                cursor: pointer;
+            }
+            button.main {
+                background: var(--navy);
+                border-color: var(--navy);
+                color: #fff;
+            }
+            button:focus-visible {
+                outline: 3px solid var(--teal);
+                outline-offset: 2px;
+            }
+            pre {
+                overflow-x: auto;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 14px;
+                font-size: 14px;
+            }
+            #msg {
+                color: var(--teal);
+                font-size: 14px;
+                min-height: 1em;
+            }
+            @media (max-width: 600px) {
+                table {
+                    font-size: 13px;
+                }
+                .stack thead {
+                    display: none;
+                }
+                .stack tr {
+                    display: grid;
+                    padding-block: 10px;
+                }
+                .stack td {
+                    display: flow-root;
+                    border: 0;
+                    padding: 3px 12px;
+                    padding-inline-start: 8em;
+                    text-align: start;
+                }
+                .stack td::before {
+                    content: attr(data-l);
+                    float: inline-start;
+                    width: 7.5em;
+                    margin-inline-start: -8em;
+                    white-space: normal;
+                    font-weight: 600;
+                }
+                .stack td:empty {
+                    display: none;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .bar i {
+                    transition: none;
+                }
+            }
+        </style>
+        <script>
+            new MutationObserver(() => {
+                for (const c of document.querySelectorAll(
+                    '.stack td:not([data-l])',
+                )) {
+                    let i = 0,
+                        p = c;
+                    while ((p = p.previousElementSibling)) i += p.colSpan;
+                    c.dataset.l =
+                        c.closest('table').rows[0].cells[i]?.textContent || '';
+                }
+            }).observe(document, { childList: true, subtree: true });
+        </script>
+    </head>
+    <body>
+        <header class="band top">
+            <div class="in">
+                <h1>Compensation SaaS: pay review release test</h1>
+                <p>
+                    This build covers employees and imports, salary ranges,
+                    review cycles with the merit grid, budget scenarios, manager
+                    worksheets, approvals and closing, plus the new top bar,
+                    per-role menus, logo and colours. You don't need to know HR:
+                    everything is set up, you only play each person. Tick each
+                    check as you go. Ticks are saved in this browser only.
+                </p>
+                <div class="kpi">
+                    <div>
+                        <b id="k-feat">0</b><span>areas in this build</span>
+                    </div>
+                    <div><b id="k-chk">0</b><span>checks to run</span></div>
+                    <div><b id="k-ok">0</b><span>checks ticked</span></div>
+                    <div>
+                        <b id="k-known">0</b
+                        ><span>known limits, not bugs to file</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <nav class="scroll" aria-label="Sections">
+            <a href="#done">What's in this build</a
+            ><a href="#setup">Logins and setup</a
+            ><a href="#tests">Test checklist</a><a href="#known">Known limits</a
+            ><a href="#bug">Report a bug</a>
+        </nav>
+
+        <div class="band" id="done">
+            <div class="in">
+                <h2>What's in this build</h2>
+                <p class="lead">
+                    Updated 23 Dec 2026 (career ladder added), on the main
+                    branch. It runs on the developer's computer at
+                    <code>http://127.0.0.1:8000</code>.
+                </p>
+                <div class="done" id="donelist"></div>
+            </div>
+        </div>
+
+        <div class="band" id="setup">
+            <div class="in">
+                <h2>Logins and setup</h2>
+                <p class="lead">
+                    Ask the developer to run
+                    <code>php artisan app:demo-data</code> once. It loads 39
+                    sample employees, salary ranges, ratings, a review called
+                    "Demo review 2027" with three budget scenarios, and these
+                    logins. The password for all of them is
+                    <code>Test@12345</code>. Use a private window per person, or
+                    log out between people.
+                </p>
+                <table class="stack">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Person</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Top bar menu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logins"></tbody>
+                </table>
+                <div class="words" id="words"></div>
+            </div>
+        </div>
+
+        <div class="band" id="tests">
+            <div class="in">
+                <div class="row">
+                    <h2>Test checklist</h2>
+                    <button id="reset" type="button">Clear my ticks</button>
+                </div>
+                <div class="bar" aria-hidden="true"><i id="pbar"></i></div>
+                <div id="testlist"></div>
+            </div>
+        </div>
+
+        <div class="band" id="known">
+            <div class="in">
+                <h2>Known limits: expected today, don't file</h2>
+                <ul class="known" id="knownlist"></ul>
+            </div>
+        </div>
+
+        <div class="band" id="bug">
+            <div class="in">
+                <div class="row">
+                    <h2>Report a bug</h2>
+                    <button id="copy" class="main" type="button">
+                        Copy the template
+                    </button>
+                </div>
+                <p class="lead">
+                    For each failed check, send its ID, what you did, what you
+                    expected, what happened, and a screenshot.
+                </p>
+                <pre id="tpl">
+ID:            MGR-07
+Login:         rohan.gupta@acme-demo.com
+Steps:         1) … 2) … 3) …
+Expected:      …
+What happened: …
+Screenshot:    attached
+Browser:       Chrome, Windows</pre>
+                <p id="msg" role="status"></p>
+            </div>
+        </div>
+
+        <script>
+            {
+                const done = [
+                    [
+                        'Accounts and security',
+                        'Company sign-up with a 14-day trial, email verification, two-factor sign-in and passkeys, invitations and six roles.',
+                    ],
+                    [
+                        'Employee import',
+                        'Excel or CSV with automatic column matching, a preview and row-by-row errors before anything is saved.',
+                    ],
+                    [
+                        'Employee profiles',
+                        'Job, managers and approvers, pay, pay history, ratings and where the salary sits in its range.',
+                    ],
+                    [
+                        'Salary ranges and compa-ratio',
+                        'Bands per grade and country in any currency, exchange rates, position in range (below, Q1–Q4, above).',
+                    ],
+                    [
+                        'Rating scale',
+                        'Ratings with alternative spellings, so imported ratings match.',
+                    ],
+                    [
+                        'Review cycles',
+                        'Eligibility, proration, budgets per manager with roll-up, launch, refresh, close and full history.',
+                    ],
+                    [
+                        'Merit grid, easier to read',
+                        'A heat map with a how-to-read box, plain-English hover text and a separate edit mode.',
+                    ],
+                    [
+                        'Budget scenarios',
+                        'Compare 5%, 7%, 10%, rating-based or grid-based rounds with promotions against the budget, and turn one into the grid.',
+                    ],
+                    [
+                        'Manager worksheet',
+                        'Own team only, one-click guidelines, live budget bars, policy warnings and Excel download and upload.',
+                    ],
+                    [
+                        'Approvals and close',
+                        'First approver, Finance and HR in order, bulk approve, send back with a reason, close writes new salaries.',
+                    ],
+                    [
+                        'Number and date format',
+                        'Per company: United States, United Kingdom, Canada, Australia or India.',
+                    ],
+                    [
+                        'New look',
+                        'Navy top bar with a short menu per role, one gold main action per screen, new logo and favicon, teal for charts and figures.',
+                    ],
+                    [
+                        'Career ladder and promotion preview',
+                        "Every grade's range on one chart with the person and their colleagues, plus a promotion card: new salary, range check, compa-ratio and gap to colleagues.",
+                    ],
+                ];
+                const logins = [
+                    [
+                        'ADM',
+                        'Company Admin',
+                        'admin@acme-demo.com',
+                        'Home · People · Pay setup · Reviews · Admin (Users, Company settings)',
+                    ],
+                    [
+                        'HR',
+                        'HR Admin',
+                        'hr@acme-demo.com',
+                        'Home · People · Pay setup · Reviews · Admin (Users)',
+                    ],
+                    [
+                        'CMP',
+                        'Compensation Manager',
+                        'comp@acme-demo.com',
+                        'Home · People · Pay setup · Reviews',
+                    ],
+                    [
+                        'MGR1',
+                        'Rohan Gupta (Engineering, India)',
+                        'rohan.gupta@acme-demo.com',
+                        'Home · Pay review · People',
+                    ],
+                    [
+                        'MGR2',
+                        'James Whitaker (Sales, UK)',
+                        'james.whitaker@acme-demo.com',
+                        'Home · Pay review · People',
+                    ],
+                    [
+                        'APR',
+                        'Kavya Reddy (first approver)',
+                        'kavya.reddy@acme-demo.com',
+                        'Home · Pay review · People',
+                    ],
+                    [
+                        'FIN',
+                        'Finance Approver',
+                        'finance@acme-demo.com',
+                        'Home · Approvals · Pay ranges',
+                    ],
+                    ['EXE', 'Executive Viewer', 'exec@acme-demo.com', 'Home'],
+                ];
+                const words = [
+                    [
+                        'Salary range (band)',
+                        'The minimum to maximum pay for a job level in a country.',
+                    ],
+                    [
+                        'Compa-ratio',
+                        'Salary ÷ middle of the range. 1.00 = the middle, 0.90 = below, 1.10 = above.',
+                    ],
+                    [
+                        'Q1–Q4',
+                        'Which quarter of the range the salary sits in. Q1 = low, Q4 = near the top.',
+                    ],
+                    [
+                        'Merit and guideline',
+                        'Merit is a pay rise for performance; the guideline is the suggested merit %.',
+                    ],
+                    [
+                        'Lump sum',
+                        'A one-off payment instead of a rise, when someone is already at the top of their range.',
+                    ],
+                    [
+                        'Approval chain',
+                        'Manager submits → first approver → Finance → HR (final).',
+                    ],
+                ];
+                const known = [
+                    [
+                        "It runs on the developer's computer only.",
+                        'The address is 127.0.0.1:8000; it is not online yet.',
+                    ],
+                    [
+                        'Emails are not sent.',
+                        'Invitation and verification emails are written to the server log; ask the developer for the link.',
+                    ],
+                    [
+                        'AI explanations, AI promotion readiness, reports and letters are not built yet.',
+                        "They are planned next; don't file their absence.",
+                    ],
+                    [
+                        "The ladder uses only the company's own bands and salaries.",
+                        'There is no market (salary survey) data, so there is no "percentile in city" figure.',
+                    ],
+                    [
+                        'Demo Company is an Indian company, so money shows as ₹81,13,655 by default.',
+                        'Switch Company settings → Number and date format to United States to see US formats.',
+                    ],
+                    [
+                        'Exchange rates are typed in by hand.',
+                        'There is no live rate feed yet.',
+                    ],
+                    [
+                        'There is no billing yet.',
+                        'New companies get a 14-day trial with no payment step.',
+                    ],
+                    [
+                        'The Super Admin panel at /admin keeps its own standard look.',
+                        'Only company screens use the new top bar and colours.',
+                    ],
+                    [
+                        'Ticks on this page are saved in this browser only.',
+                        "They don't move to another browser or device; use Clear my ticks to start again.",
+                    ],
+                ];
+                const tests = [
+                    {
+                        t: 'Everyone: sign-in and navigation',
+                        pre: 'Do these once for each login.',
+                        c: [
+                            [
+                                'ALL-01',
+                                'Log in with the email and password.',
+                                'Home opens with "Good morning/afternoon/evening, ‹name›".',
+                            ],
+                            [
+                                'ALL-02',
+                                'Log in with a wrong password.',
+                                'A clear error message; you are not logged in.',
+                            ],
+                            [
+                                'ALL-03',
+                                'Look at the navy top bar.',
+                                "Only this role's menu shows, as in the Logins table above.",
+                            ],
+                            [
+                                'ALL-03a',
+                                'Open a menu with ▾, then open a page.',
+                                'Each item has a short description; the current page is bold with a gold underline; a breadcrumb bar shows where you are (not on Home).',
+                            ],
+                            [
+                                'ALL-03b',
+                                'Look at Home.',
+                                'One gold main action for this role (HR also gets an outlined Worksheets button) (for example Manager: "Plan my team\'s raises").',
+                            ],
+                            [
+                                'ALL-03c',
+                                'Make the window phone-sized.',
+                                'The menu becomes a ☰ button that opens the same links.',
+                            ],
+                            [
+                                'ALL-04',
+                                'Type a page address you should not see (for example /compensation/bands or /settings/users).',
+                                '"Forbidden" or a redirect; no data shown.',
+                            ],
+                            [
+                                'ALL-05',
+                                'Look at the top right.',
+                                'Your initials, name and role (for example "HR Admin (test)" → HA).',
+                            ],
+                            [
+                                'ALL-06',
+                                'Settings → Profile: change your name and save.',
+                                'A success message; the new name shows in the top bar.',
+                            ],
+                            [
+                                'ALL-07',
+                                'Settings → Appearance: switch to Dark mode.',
+                                'All text stays readable; switch back.',
+                            ],
+                            [
+                                'ALL-08',
+                                'Log out.',
+                                'Back on the login page; the browser Back button shows no private data.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Department Manager: Rohan Gupta (MGR1)',
+                        pre: 'Log in as rohan.gupta@acme-demo.com. He should not see salary ranges, review-cycle setup or users.',
+                        c: [
+                            [
+                                'MGR-01',
+                                'On Home, click "Plan increases for N people".',
+                                'The worksheet opens on My team.',
+                            ],
+                            [
+                                'MGR-02',
+                                'Look at the list.',
+                                "Only Rohan's team (Aditya Sharma, Priya Nair, Ananya Das, Karthik Raman, …); nobody from Sales or Finance.",
+                            ],
+                            [
+                                'MGR-03',
+                                'Look at one row.',
+                                'Current pay, compa-ratio, Q1–Q4, range max, and a teal guideline chip with its min–max.',
+                            ],
+                            [
+                                'MGR-04',
+                                'Click the guideline chip.',
+                                'Merit % fills in, the amount is calculated, and New salary and the green +x% update.',
+                            ],
+                            [
+                                'MGR-05',
+                                'Type a merit amount instead of a %.',
+                                'The % is calculated back.',
+                            ],
+                            [
+                                'MGR-06',
+                                'Give someone a merit % above the guideline max (for example 20).',
+                                'Warning "Outside guideline"; the comment box turns orange and says Required.',
+                            ],
+                            [
+                                'MGR-07',
+                                'Submit that row without a comment.',
+                                'Blocked with a clear message. Add a comment and Submit works.',
+                            ],
+                            [
+                                'MGR-08',
+                                'Give a raise that takes someone above their range max.',
+                                'Warning "Above range max"; part may become a lump sum.',
+                            ],
+                            [
+                                'MGR-09',
+                                'Enter a promotion amount and pick a new grade.',
+                                'New salary includes it.',
+                            ],
+                            [
+                                'MGR-10',
+                                'Enter a market adjustment.',
+                                'New salary includes it.',
+                            ],
+                            [
+                                'MGR-11',
+                                'Watch the budget bars while typing, then go over budget.',
+                                '"x% used · amount left" moves; over budget the bar turns red and rows show "Over budget".',
+                            ],
+                            [
+                                'MGR-12',
+                                'Reload the page.',
+                                'Everything you typed is still there.',
+                            ],
+                            [
+                                'MGR-13',
+                                'Use the search box and the status filter.',
+                                'The list narrows correctly.',
+                            ],
+                            [
+                                'MGR-14',
+                                'Click Download.',
+                                'An Excel file with the team and your numbers.',
+                            ],
+                            [
+                                'MGR-15',
+                                'Change a merit % in Excel and Upload it.',
+                                'The change shows on screen.',
+                            ],
+                            [
+                                'MGR-16',
+                                'Upload a file with a wrong value (merit "abc").',
+                                'A clear error naming the row; nothing is saved.',
+                            ],
+                            [
+                                'MGR-17',
+                                'Click the history icon on a row.',
+                                'Every change with who made it and when.',
+                            ],
+                            [
+                                'MGR-18',
+                                'Tick all rows and click Submit all.',
+                                'Status becomes Waiting; fields are locked.',
+                            ],
+                            [
+                                'MGR-19',
+                                'Open the Employees page and a profile.',
+                                'Names, jobs and managers, but no salary, compa-ratio or pay history outside the worksheet.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Department Manager: James Whitaker (MGR2)',
+                        pre: 'Log in as james.whitaker@acme-demo.com.',
+                        c: [
+                            [
+                                'MGR-20',
+                                'Open Pay review.',
+                                "Only his Sales team (Olivia Bennett, Harry Evans, Emily Clarke, …), not Rohan's.",
+                            ],
+                            [
+                                'MGR-21',
+                                'Look at the pay.',
+                                'Amounts are in GBP (£) and look right.',
+                            ],
+                            [
+                                'MGR-22',
+                                'Plan raises for 2 people, tick only those 2 and submit.',
+                                'Only those 2 become Waiting.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Career ladder and promotion preview',
+                        pre: 'Profile checks as HR (hr@acme-demo.com); worksheet checks as Rohan (MGR1) in Demo review 2027.',
+                        c: [
+                            [
+                                'PRO-01',
+                                'As HR, open People → Employees → any employee with a grade.',
+                                "A Career ladder section: senior grades on top, a teal range bar per grade with a dark middle mark, a navy dot with the person's initials on today's grade, and small initial dots for the others.",
+                            ],
+                            [
+                                'PRO-02',
+                                'Point at (or Tab to) a bar or a dot.',
+                                'A dark label shows the range or the amount.',
+                            ],
+                            [
+                                'PRO-03',
+                                'Click Show as table.',
+                                'A table with min, middle, max, number of others and their median for each grade.',
+                            ],
+                            [
+                                'PRO-04',
+                                'As Rohan, in the worksheet click Career ladder under Promotion on a row.',
+                                'A panel slides in from the right with a navy header, the promotion fields, a card that says Today, and the ladder.',
+                            ],
+                            [
+                                'PRO-05',
+                                'In the panel, enter a promotion amount and choose a higher grade.',
+                                'The card says Promotion with the new salary and +x%; it shows Within, Below or Above range, the compa-ratio and the gap to the median; on the ladder a gold dot moves to the new grade and a dashed ring stays at today.',
+                            ],
+                            [
+                                'PRO-06',
+                                "Make the promotion so large that the salary passes the new grade's maximum.",
+                                'A red Above range label and a line saying how far above the maximum it is.',
+                            ],
+                            [
+                                'PRO-07',
+                                "Look at the other people on Rohan's ladder.",
+                                'No initials and no single salaries: only a grey diamond for the median, and only for grades with 3 or more others; a note explains why.',
+                            ],
+                            [
+                                'PRO-08',
+                                'As Rohan, open an employee profile.',
+                                "There is no Career ladder (managers don't see pay outside the worksheet).",
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'First approver: Kavya Reddy (APR)',
+                        pre: 'Do this after MGR-18.',
+                        c: [
+                            [
+                                'APR-01',
+                                'On Home, click "N increases waiting for your approval".',
+                                'The worksheet opens on To approve.',
+                            ],
+                            [
+                                'APR-02',
+                                'Look at the rows.',
+                                'Only rows waiting for her; she cannot edit the numbers.',
+                            ],
+                            [
+                                'APR-03',
+                                'Send back one row with a reason.',
+                                'It goes back to Rohan as Draft, and he sees the reason (check as MGR1).',
+                            ],
+                            [
+                                'APR-04',
+                                'Send back without a reason.',
+                                'Blocked: a reason is required.',
+                            ],
+                            [
+                                'APR-05',
+                                'Approve the rest.',
+                                'The rows move on to Finance ("Waiting for Finance").',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Finance Approver (FIN)',
+                        pre: 'Log in as finance@acme-demo.com. Finance should not see employee setup or users.',
+                        c: [
+                            [
+                                'FIN-01',
+                                'Look at Home.',
+                                'The rows waiting for Finance.',
+                            ],
+                            [
+                                'FIN-02',
+                                'Open Approvals.',
+                                'Rows not yet approved by Kavya are not listed.',
+                            ],
+                            [
+                                'FIN-03',
+                                'Approve all.',
+                                'The rows move to HR for final approval.',
+                            ],
+                            [
+                                'FIN-04',
+                                'Send one back with a reason.',
+                                'It returns to the manager as Draft.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'HR Admin: set-up screens',
+                        pre: 'Log in as hr@acme-demo.com.',
+                        c: [
+                            [
+                                'HR-01',
+                                'People → Employees: search, filter and open a profile.',
+                                '39+ people with compa-ratio; the profile shows Pay history and band position.',
+                            ],
+                            [
+                                'HR-02',
+                                'People → Imports: upload resources/samples/employees-sample.csv.',
+                                'The preview shows planted errors (missing ID, bad email, duplicate); committing imports the valid rows.',
+                            ],
+                            [
+                                'HR-03',
+                                'Pay setup → Salary bands: add, edit and delete a band; upload salary-bands-sample.csv.',
+                                'Rows are added or updated; errors are clear.',
+                            ],
+                            [
+                                'HR-04',
+                                'Pay setup → Exchange rates: add USD = 85.50.',
+                                'Listed with its date; foreign salaries show a compa-ratio.',
+                            ],
+                            [
+                                'HR-05',
+                                'Pay setup → Rating scale: add, rename, reorder and delete a rating.',
+                                'An alias such as "Meets" matches imported ratings.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'HR Admin: review cycle and merit grid',
+                        pre: 'Reviews → Review cycles.',
+                        c: [
+                            [
+                                'HR-06',
+                                'Create "Test cycle" with an effective date next April.',
+                                'It opens as Draft.',
+                            ],
+                            [
+                                'HR-07',
+                                'Settings tab: 4% merit, 1% promotion, Finance approval on; save.',
+                                'A saved message.',
+                            ],
+                            [
+                                'HR-08',
+                                'Open the Merit grid tab.',
+                                'A "How to read this grid" box explains rows, columns and boxes, with a gold Example sentence.',
+                            ],
+                            [
+                                'HR-08a',
+                                'Point at a box.',
+                                'Its row and column light up in gold, and the line under the grid reads it in plain words.',
+                            ],
+                            [
+                                'HR-08b',
+                                'Click Edit grid, change a %, then Cancel.',
+                                'Boxes become editable and the colour updates (deeper teal = bigger raise); Cancel puts the old values back.',
+                            ],
+                            [
+                                'HR-08c',
+                                'Use "Set min and max to guideline ± 1" → Apply, then Save grid.',
+                                'Min and max fill in; saved message; back to view mode.',
+                            ],
+                            [
+                                'HR-09',
+                                'Enter min greater than max in a box and save.',
+                                'A clear error; nothing breaks.',
+                            ],
+                            [
+                                'HR-10',
+                                'Open the Participants tab.',
+                                'Who is eligible and why others are not (joined after the cut-off, on leave, no salary).',
+                            ],
+                            [
+                                'HR-11',
+                                'Launch the cycle.',
+                                'Managers see it on their Home.',
+                            ],
+                            [
+                                'HR-12',
+                                'Open the Budget tab.',
+                                'Totals by manager match the worksheets.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'HR Admin: budget scenarios',
+                        pre: 'Demo review 2027 → Scenarios tab.',
+                        c: [
+                            [
+                                'SCN-01',
+                                'Open the tab.',
+                                'A dashed Current plan card and the starter scenarios 5%, 7% and 10% + 10% promoted.',
+                            ],
+                            [
+                                'SCN-02',
+                                'Read "Total cost compared with the budget".',
+                                'A teal bar per scenario, the dark line is the budget, and each row says within (green tick) or over (orange warning).',
+                            ],
+                            [
+                                'SCN-03',
+                                'Check "5% for everyone" by hand.',
+                                'About 5% of the payroll shown at the top (a little less if some people joined mid-year).',
+                            ],
+                            [
+                                'SCN-04',
+                                'Click Quick add 7%.',
+                                'A new "7% for everyone" card appears.',
+                            ],
+                            [
+                                'SCN-05',
+                                'New scenario → "A % for each rating" (Outstanding 10, Exceeds 7, Meets 4, Partially 0) → Add.',
+                                'The card describes it and the cost changes.',
+                            ],
+                            [
+                                'SCN-06',
+                                'Edit a scenario → "Promote a share of people": 10% of people, 12% raise.',
+                                '"People promoted" is about 10% of eligible people; Promotions is not zero.',
+                            ],
+                            [
+                                'SCN-07',
+                                'Try "The merit grid × 1.2".',
+                                'It costs more than × 1.',
+                            ],
+                            [
+                                'SCN-08',
+                                'Leave the % empty and save.',
+                                '"Enter the merit %"; nothing is saved.',
+                            ],
+                            [
+                                'SCN-09',
+                                'Click By department on a card.',
+                                'Cost and % of pay per department.',
+                            ],
+                            [
+                                'SCN-10',
+                                'Try a big raise (25%).',
+                                '"of which one-off lump sums" appears; "Above their range max" may show a number.',
+                            ],
+                            [
+                                'SCN-11',
+                                'Click Use as merit grid on "7% for everyone" and confirm.',
+                                'The Merit grid tab shows 7% (6–8%) in every box.',
+                            ],
+                            [
+                                'SCN-12',
+                                'Add scenarios until there are 8.',
+                                'Quick add is disabled, or a clear limit message shows.',
+                            ],
+                            [
+                                'SCN-13',
+                                'Delete a scenario.',
+                                'It disappears; the Current plan card cannot be deleted.',
+                            ],
+                            [
+                                'SCN-14',
+                                'As a manager or Finance user, open the Scenarios link.',
+                                'Forbidden.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'HR Admin: approving and closing',
+                        pre: 'Demo review 2027, after Finance has approved.',
+                        c: [
+                            [
+                                'HR-13',
+                                'Reviews → Worksheets → Everyone.',
+                                'All employees and all statuses.',
+                            ],
+                            [
+                                'HR-14',
+                                'To approve: give the final approval.',
+                                'Status Approved (green).',
+                            ],
+                            [
+                                'HR-15',
+                                'Approve a first-approver step for someone with no login.',
+                                'HR can approve it on their behalf.',
+                            ],
+                            [
+                                'HR-16',
+                                'Try Close cycle while rows are still Draft or Waiting.',
+                                'Blocked, with a list of what is open.',
+                            ],
+                            [
+                                'HR-17',
+                                'Approve or send back the rest, then Close cycle.',
+                                'It asks to confirm; status Closed; the worksheet is read-only.',
+                            ],
+                            [
+                                'HR-18',
+                                'Open an approved employee.',
+                                'Pay history shows the new salary from the effective date.',
+                            ],
+                            [
+                                'HR-19',
+                                "Open the cycle's History tab.",
+                                'Every launch, submit, approve, send back and close, with who and when.',
+                            ],
+                            [
+                                'HR-20',
+                                'Admin → Users.',
+                                'HR can see users but cannot invite or change roles.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Compensation Manager (CMP)',
+                        pre: 'Log in as comp@acme-demo.com.',
+                        c: [
+                            [
+                                'CMP-01',
+                                'Manage salary bands, exchange rates, the rating scale, review cycles and scenarios.',
+                                'Same as HR-03 to HR-12 and SCN-01 to SCN-13.',
+                            ],
+                            [
+                                'CMP-02',
+                                'Look for the HR final approval.',
+                                'There is no Approve button for the HR step.',
+                            ],
+                            [
+                                'CMP-03',
+                                'Look for Imports and Users.',
+                                'Neither is available.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Executive Viewer (EXE)',
+                        pre: 'Log in as exec@acme-demo.com.',
+                        c: [
+                            [
+                                'EXE-01',
+                                'Look at Home.',
+                                'Review-cycle progress and budget totals.',
+                            ],
+                            [
+                                'EXE-02',
+                                'Look for salaries, edit or approve buttons.',
+                                'None: no individual pay, no edits, no approvals.',
+                            ],
+                            [
+                                'EXE-03',
+                                'Type /employees, /compensation/bands, /compensation/cycles or /compensation/worksheet.',
+                                'Blocked, or no pay data shown.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Company Admin (ADM)',
+                        pre: 'Log in as admin@acme-demo.com.',
+                        c: [
+                            [
+                                'ADM-01',
+                                'Open the Admin menu.',
+                                'Users and Company settings are both there.',
+                            ],
+                            [
+                                'ADM-02',
+                                'Users → Invite new.person@example.com as Department Manager.',
+                                'Listed as pending (the invite link is in the server log).',
+                            ],
+                            [
+                                'ADM-03',
+                                "Change a user's role.",
+                                'Their menu changes on their next page load.',
+                            ],
+                            [
+                                'ADM-04',
+                                'Company settings → Number and date format.',
+                                'The preview shows an example before saving.',
+                            ],
+                            [
+                                'ADM-05',
+                                'Pick United States and save.',
+                                'Every screen shows $8,113,655 style numbers and Apr 1, 2027 dates.',
+                            ],
+                            [
+                                'ADM-06',
+                                'Pick United Kingdom.',
+                                'Dates show as 1 Apr 2027.',
+                            ],
+                            [
+                                'ADM-07',
+                                'Pick India.',
+                                'Money shows as ₹81,13,655.',
+                            ],
+                            [
+                                'ADM-08',
+                                'Pick Canada (French).',
+                                '8 113 655 $ and 1 avr. 2027.',
+                            ],
+                            [
+                                'ADM-09',
+                                'Check Home, Worksheet, an employee profile, Salary bands and Exchange rates.',
+                                'All use the same format.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Super Admin (platform owner)',
+                        pre: "Only for the platform owner's login.",
+                        c: [
+                            [
+                                'SUP-01',
+                                'Open http://127.0.0.1:8000/admin.',
+                                'All companies and users are listed.',
+                            ],
+                            [
+                                'SUP-02',
+                                'As a normal company user, open /admin.',
+                                'Blocked.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Data safety (very important)',
+                        pre: '',
+                        c: [
+                            [
+                                'SEC-01',
+                                'As a manager, change the ID or view in the address bar (for example ?view=all).',
+                                "You never see another manager's team.",
+                            ],
+                            [
+                                'SEC-02',
+                                'Register a new company.',
+                                'It starts empty; no Demo Company data.',
+                            ],
+                            [
+                                'SEC-03',
+                                'As a manager, try to edit a submitted or approved row.',
+                                'Not possible.',
+                            ],
+                            [
+                                'SEC-04',
+                                'After the cycle is closed, try to change numbers.',
+                                'Nobody can.',
+                            ],
+                        ],
+                    },
+                    {
+                        t: 'Look and feel',
+                        pre: 'Note anything that feels off, even if it works.',
+                        c: [
+                            [
+                                'UX-01',
+                                'Read text across the app.',
+                                'Easy to read; no text on a colour that makes it hard to read.',
+                            ],
+                            [
+                                'UX-02',
+                                'Look for the main action on each page.',
+                                'Buttons look clickable; the main one is gold and obvious.',
+                            ],
+                            [
+                                'UX-03',
+                                'Save something and cause an error.',
+                                'Messages are clear and in plain English.',
+                            ],
+                            [
+                                'UX-04',
+                                'Move between pages.',
+                                'Pages load in under about 2 seconds.',
+                            ],
+                            [
+                                'UX-05',
+                                'Try a 1366 px laptop width and a large screen.',
+                                'Both look fine; the worksheet scrolls sideways without breaking.',
+                            ],
+                            [
+                                'UX-06',
+                                'Note any confusing or too "HR-ish" words.',
+                                'Send the list.',
+                            ],
+                        ],
+                    },
+                ];
+                const KEY = 'compensation-saas-qa-ticks-v1';
+                let ticks = {};
+                try {
+                    ticks = JSON.parse(localStorage.getItem(KEY)) || {};
+                } catch (e) {}
+                const save = () => {
+                    try {
+                        localStorage.setItem(KEY, JSON.stringify(ticks));
+                    } catch (e) {}
+                };
+                const esc = (s) =>
+                    String(s).replace(
+                        /[&<>"']/g,
+                        (c) =>
+                            ({
+                                '&': '&amp;',
+                                '<': '&lt;',
+                                '>': '&gt;',
+                                '"': '&quot;',
+                                "'": '&#39;',
+                            })[c],
+                    );
+                const $ = (id) => document.getElementById(id);
+                $('donelist').innerHTML = done
+                    .map(
+                        (d) =>
+                            `<div><h3>${esc(d[0])}</h3><p>${esc(d[1])}</p></div>`,
+                    )
+                    .join('');
+                $('logins').innerHTML = logins
+                    .map(
+                        (r) =>
+                            `<tr><td><span class="id">${esc(r[0])}</span></td><td>${esc(r[1])}</td><td><code>${esc(r[2])}</code></td><td>${esc(r[3])}</td></tr>`,
+                    )
+                    .join('');
+                $('words').innerHTML = words
+                    .map((w) => `<div><b>${esc(w[0])}</b>${esc(w[1])}</div>`)
+                    .join('');
+                $('knownlist').innerHTML = known
+                    .map((k) => `<li><b>${esc(k[0])}</b> ${esc(k[1])}</li>`)
+                    .join('');
+                $('testlist').innerHTML = tests
+                    .map(
+                        (s, i) =>
+                            `<section class="t" id="s${i}"><div><h3>${esc(s.t)}</h3><small id="c${i}"></small></div>${s.pre ? `<p class="pre">${esc(s.pre)}</p>` : ''}${s.c.map((c) => `<label><input type="checkbox" id="t-${esc(c[0])}"><span><span class="what"><span class="id">${esc(c[0])}</span>${esc(c[1])}</span><span class="exp">Expected: ${esc(c[2])}</span></span></label>`).join('')}</section>`,
+                    )
+                    .join('');
+                const total = tests.reduce((a, s) => a + s.c.length, 0);
+                $('k-feat').textContent = done.length;
+                $('k-chk').textContent = total;
+                $('k-known').textContent = known.length;
+                const draw = () => {
+                    let n = 0;
+                    tests.forEach((s, i) => {
+                        let k = 0;
+                        s.c.forEach((c) => {
+                            const b = $('t-' + c[0]);
+                            b.checked = !!ticks[b.id];
+                            if (b.checked) k++;
+                        });
+                        n += k;
+                        const el = $('c' + i);
+                        el.textContent = `${k} of ${s.c.length} done`;
+                        el.className = k === s.c.length ? 'full' : '';
+                    });
+                    $('k-ok').textContent = n;
+                    $('pbar').style.width = (n / total) * 100 + '%';
+                };
+                $('testlist').addEventListener('change', (e) => {
+                    if (e.target.type !== 'checkbox') return;
+                    if (e.target.checked) ticks[e.target.id] = 1;
+                    else delete ticks[e.target.id];
+                    save();
+                    draw();
+                });
+                $('reset').addEventListener('click', () => {
+                    ticks = {};
+                    save();
+                    draw();
+                });
+                $('copy').addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(
+                            $('tpl').textContent,
+                        );
+                        $('msg').textContent = 'Template copied.';
+                    } catch (e) {
+                        $('msg').textContent =
+                            'Copy is blocked here: select the text above and copy it.';
+                    }
+                });
+                addEventListener('claude:export', (e) =>
+                    e.detail.setRows(
+                        '#testlist',
+                        tests.flatMap((s) =>
+                            s.c.map((c) => ({
+                                Section: s.t,
+                                ID: c[0],
+                                Check: c[1],
+                                Expected: c[2],
+                                Ticked: ticks['t-' + c[0]] ? 'Yes' : 'No',
+                            })),
+                        ),
+                    ),
+                );
+                draw();
+            }
+        </script>
+    </body>
+</html>

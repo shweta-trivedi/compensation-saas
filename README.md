@@ -12,6 +12,7 @@ salaries to each employee's pay history. Everything is recorded.
 - **Manual test checklist:** [docs/TESTER-CHECKLIST.md](docs/TESTER-CHECKLIST.md)
 - **Step-by-step local test guide:** [docs/TESTING.md](docs/TESTING.md)
 - **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Specs:** [docs/specs/](docs/specs/)
+- **Going live (security checklist):** [docs/DEPLOYMENT-SECURITY.md](docs/DEPLOYMENT-SECURITY.md)
 
 ---
 
@@ -159,7 +160,13 @@ docs/                  Features, roadmap, specs, testing guides
 
 ## Security notes
 
-- Every company's data is isolated by a tenant scope on each model, and tested for that.
+- Every company's data is isolated twice: by a company filter on each model, and by PostgreSQL
+  row-level security on every company table (app/Domain/Tenancy/RowLevelSecurity.php). Both are
+  tested. The app's database user must not be a superuser or have BYPASSRLS.
 - Never commit `.env` or any secrets.
 - Salaries are only shown to roles with pay access; managers see pay only for their own team,
   inside the worksheet.
+- Salaries are stored as plain numbers today; protection comes from access control. Before going
+  live, switch on HTTPS and encrypted database storage: see
+  [docs/DEPLOYMENT-SECURITY.md](docs/DEPLOYMENT-SECURITY.md). Field-level salary encryption is on
+  the roadmap (Q-03).

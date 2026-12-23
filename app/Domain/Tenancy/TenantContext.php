@@ -15,12 +15,57 @@ class TenantContext
 {
     private ?Tenant $tenant = null;
 
+    /** Explicit cross-company platform work (see runAsPlatform). */
+    private bool $platform = false;
+
     public function __construct(private readonly PermissionRegistrar $permissions) {}
 
     public function set(?Tenant $tenant): void
     {
         $this->tenant = $tenant;
         $this->permissions->setPermissionsTeamId($tenant?->id);
+        $this->syncDatabase();
+    }
+
+    /**
+     * Whether the database lets this session past the company lock (RowLevelSecurity): only when
+     * no company is set, and only for trusted server processes or explicit platform work.
+     */
+    public function bypassesRowSecurity(): bool
+    {
+        return $this->tenant === null && ($this->platform || app()->runningInConsole());
+    }
+
+    /**
+     * Tell the database which company this session may see.
+     */
+    public function syncDatabase(): void
+    {
+        RowLevelSecurity::apply($this->id(), $this->bypassesRowSecurity());
+    }
+
+    /**
+     * Run cross-company platform work (for example usage statistics for the super-admin panel),
+     * then restore. Inside, no company is set and the database lock is bypassed, so use it only
+     * for platform-owner features, never for a company user's request.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public function runAsPlatform(Closure $callback): mixed
+    {
+        $previous = [$this->tenant, $this->platform];
+        $this->platform = true;
+        $this->set(null);
+
+        try {
+            return $callback();
+        } finally {
+            [$tenant, $this->platform] = $previous;
+            $this->set($tenant);
+        }
     }
 
     public function get(): ?Tenant

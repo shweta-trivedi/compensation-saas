@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import {
+    ArrowDown,
     ArrowRight,
     BadgeCheck,
-    BarChart3,
     Brain,
     Building2,
     Calculator,
@@ -16,9 +17,16 @@ import {
     KeyRound,
     LineChart,
     Lock,
+    Menu,
+    EyeOff,
+    MapPinned,
+    Upload,
+    Settings2,
+    PenLine,
+    CircleCheckBig,
+    X,
     PlugZap,
     Scale,
-    ShieldCheck,
     Sparkles,
     TrendingUp,
     UserCog,
@@ -32,55 +40,60 @@ const page = usePage();
 const appName = (page.props.name as string) || 'Compensation SaaS';
 const year = new Date().getFullYear();
 
+// Shown short, under the two spotlight features (budget scenarios and worksheets).
 const features = [
     {
         icon: Scale,
         title: 'Salary ranges & compa-ratio',
-        text: 'Ranges per grade and country, in any currency. See instantly who is below, inside or above their range.',
+        text: 'Ranges per grade and country. See who is below, inside or above.',
     },
     {
         icon: Grid3x3,
-        title: 'Merit grid that explains itself',
-        text: 'Suggested raises by rating and position in range, shown as a colour scale. Point at a box to read it in plain words.',
+        title: 'A merit grid that explains itself',
+        text: 'Suggested raises by rating and range position, in plain words.',
     },
     {
-        icon: Calculator,
-        title: 'Budget scenarios',
-        text: 'Compare 5%, 7%, 10% or rating-based rounds, with promotions, side by side against your budget before you commit.',
-    },
-    {
-        icon: ClipboardCheck,
-        title: 'Manager worksheets',
-        text: 'Each manager plans only their own team, with one-click guidelines, live budget bars and clear policy warnings.',
+        icon: TrendingUp,
+        title: 'Career ladder & promotion preview',
+        text: 'See where a promotion lands in the new grade before you approve it.',
     },
     {
         icon: BadgeCheck,
         title: 'Approvals that flow',
-        text: 'First approver, Finance and HR in order. Approve in bulk or send back with a reason, all recorded.',
+        text: 'First approver, Finance and HR in order, every step recorded.',
     },
     {
         icon: FileSpreadsheet,
         title: 'Excel in, Excel out',
-        text: 'Import employees from any spreadsheet with a preview and row-by-row checks. Managers can plan offline and upload.',
+        text: 'Import from any spreadsheet with checks; managers can plan offline.',
+    },
+    {
+        icon: Globe2,
+        title: 'Any currency, local formats',
+        text: 'US, UK, Canada, Australia or India number and date formats.',
     },
 ];
 
 const steps = [
     {
+        icon: Upload,
         title: 'Load your people',
-        text: 'Upload a spreadsheet or HR system export. We match the columns and show every problem before saving.',
+        text: 'Upload a spreadsheet or HR export. Every problem is shown before anything is saved.',
     },
     {
+        icon: Settings2,
         title: 'Set the rules',
-        text: 'Salary ranges, rating scale, budget and merit grid. Try budget scenarios and turn the best one into the grid.',
+        text: 'Ranges, ratings, budget and merit grid. Try scenarios and keep the best.',
     },
     {
+        icon: PenLine,
         title: 'Managers plan',
-        text: 'Each manager gets a worksheet for their team with suggested raises, budget tracking and policy checks.',
+        text: 'Each manager gets a worksheet for their team with guidelines and a live budget.',
     },
     {
+        icon: CircleCheckBig,
         title: 'Approve and close',
-        text: 'Approvals flow to Finance and HR. Closing the cycle writes new salaries to every pay history.',
+        text: 'Finance and HR approve; closing writes the new salaries to pay history.',
     },
 ];
 
@@ -112,26 +125,31 @@ const roles = [
     },
 ];
 
+// Security in plain words: `short` for the strip under the hero, `text` for the section.
 const trust = [
     {
         icon: Lock,
         title: 'Your company only',
-        text: 'Every record belongs to one company and is filtered automatically.',
+        short: 'Data is walled off per company.',
+        text: "Every record belongs to one company and every screen filters by it automatically, so one company never sees another's data.",
+    },
+    {
+        icon: EyeOff,
+        title: 'Pay is need-to-know',
+        short: 'Managers see only their own team.',
+        text: 'Managers see pay for their own team only, leadership sees totals, and HR sees everything. Roles decide this, not each screen.',
     },
     {
         icon: KeyRound,
         title: 'Strong sign-in',
-        text: 'Two-factor authentication and passkeys for every user.',
+        short: 'Two-factor and passkeys.',
+        text: 'Every user can turn on two-factor authentication or sign in with a passkey.',
     },
     {
         icon: History,
         title: 'Full audit trail',
-        text: 'Every change, submission, approval and close: who and when.',
-    },
-    {
-        icon: Globe2,
-        title: 'Local formats',
-        text: 'US, UK, Canada, Australia or India number and date formats; any currency.',
+        short: 'Who changed what, and when.',
+        text: 'Every change, submission, approval, send-back and close is recorded with who did it and when.',
     },
 ];
 
@@ -139,23 +157,31 @@ const soon = [
     {
         icon: Sparkles,
         title: 'AI pay explanations',
-        text: 'Why a raise was suggested and where the person sits in their range, in plain words. Numbers always come from your data.',
+        text: 'Why a raise was suggested, in plain words. Numbers always come from your data.',
     },
     {
         icon: Brain,
         title: 'AI promotion readiness',
-        text: 'The evidence needed for the next level, missing skills, and what a manager should justify.',
+        text: 'The evidence needed for the next level.',
     },
     {
-        icon: TrendingUp,
-        title: 'Promotion budget impact',
-        text: 'See what approving a promotion does to the annual department budget before you approve it.',
+        icon: MapPinned,
+        title: 'Department budget impact',
+        text: 'What a promotion does to the yearly department budget.',
     },
     {
         icon: PlugZap,
         title: 'Workday & BambooHR',
-        text: 'Ready-made import formats for their exports, then live BambooHR sync.',
+        text: 'Ready-made import formats, then live BambooHR sync.',
     },
+];
+
+const menuOpen = ref(false);
+const mobileLinks = [
+    { href: '#features', title: 'Features' },
+    { href: '#how', title: 'How it works' },
+    { href: '#roles', title: "Who it's for" },
+    { href: '#security', title: 'Security' },
 ];
 
 // Example data for the product preview (clearly labelled on the page).
@@ -183,9 +209,27 @@ const previewRows = [
     },
 ];
 const previewScenarios = [
-    { name: '5% for everyone', width: '62%', over: false },
-    { name: '7% for everyone', width: '86%', over: false },
-    { name: '10% + promotions', width: '100%', over: true },
+    {
+        name: '5% for all',
+        cost: '$37,200',
+        width: '62%',
+        bar: '53%',
+        over: false,
+    },
+    {
+        name: '7% for all',
+        cost: '$51,600',
+        width: '86%',
+        bar: '74%',
+        over: false,
+    },
+    {
+        name: '10% + promos',
+        cost: '$68,400',
+        width: '100%',
+        bar: '98%',
+        over: true,
+    },
 ];
 const statusClass: Record<string, string> = {
     Approved: 'bg-success-soft text-success',
@@ -195,7 +239,7 @@ const statusClass: Record<string, string> = {
 </script>
 
 <template>
-    <Head title="Fair pay decisions, made with confidence" />
+    <Head title="Smarter compensation decisions. Fairer outcomes." />
 
     <div class="min-h-screen bg-background text-foreground">
         <!-- Navigation -->
@@ -219,14 +263,14 @@ const statusClass: Record<string, string> = {
                 >
                     <a href="#features" class="hover:text-white">Features</a>
                     <a href="#how" class="hover:text-white">How it works</a>
-                    <a href="#roles" class="hover:text-white">For your team</a>
+                    <a href="#roles" class="hover:text-white">Who it's for</a>
                     <a href="#security" class="hover:text-white">Security</a>
                 </div>
                 <div class="flex items-center gap-2">
                     <Link
                         v-if="$page.props.auth.user"
                         :href="dashboard()"
-                        class="rounded-lg bg-gold-sheen px-4 py-2 text-sm font-semibold text-[#142b4a] shadow-gold hover:brightness-105"
+                        class="rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
                     >
                         Open dashboard
                     </Link>
@@ -239,54 +283,68 @@ const statusClass: Record<string, string> = {
                         </Link>
                         <Link
                             :href="register()"
-                            class="rounded-lg bg-gold-sheen px-4 py-2 text-sm font-semibold text-[#142b4a] shadow-gold hover:brightness-105"
+                            class="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-navy hover:bg-[#c9a42f]"
                         >
                             Start free trial
                         </Link>
                     </template>
+                    <button
+                        type="button"
+                        class="rounded-lg p-2 text-white hover:bg-white/10 md:hidden"
+                        :aria-expanded="menuOpen"
+                        aria-controls="mobile-menu"
+                        :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+                        @click="menuOpen = !menuOpen"
+                    >
+                        <X v-if="menuOpen" class="size-5" />
+                        <Menu v-else class="size-5" />
+                    </button>
                 </div>
             </nav>
+            <div
+                v-if="menuOpen"
+                id="mobile-menu"
+                class="border-t border-white/10 px-4 pb-4 md:hidden"
+            >
+                <a
+                    v-for="l in mobileLinks"
+                    :key="l.href"
+                    :href="l.href"
+                    class="block rounded-lg px-3 py-3 text-white/85 hover:bg-white/10 hover:text-white"
+                    @click="menuOpen = false"
+                    >{{ l.title }}</a
+                >
+            </div>
         </header>
 
         <main>
             <!-- Hero -->
             <section class="relative overflow-hidden bg-hero text-white">
                 <div
-                    class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full border border-gold/20"
-                    aria-hidden="true"
-                ></div>
-                <div
-                    class="pointer-events-none absolute top-24 -right-8 size-64 rounded-full border border-gold/15"
-                    aria-hidden="true"
-                ></div>
-                <div
                     class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 md:px-6 lg:grid-cols-[1.05fr_1fr] lg:py-24"
                 >
                     <div>
                         <p
-                            class="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/5 px-3 py-1 text-xs font-semibold tracking-wide text-gold"
+                            class="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/12 px-3 py-1 text-xs font-semibold tracking-wide text-white shadow-sm"
                         >
-                            <Sparkles class="size-3.5" />
-                            Compensation &amp; promotion intelligence for
-                            mid-market companies
+                            <Sparkles class="size-3.5 text-gold" />
+                            For HR, Finance and managers at growing companies
                         </p>
                         <h1
                             class="mt-6 text-4xl leading-tight font-bold tracking-tight md:text-5xl lg:text-6xl"
                         >
-                            Fair pay decisions,
-                            <span class="text-sunrise"
-                                >made with confidence.</span
-                            >
+                            Smarter compensation decisions.
+                            <span class="text-sunrise">Fairer outcomes.</span>
                         </h1>
                         <p class="mt-5 max-w-xl text-lg text-white/75">
-                            A smarter, simpler way to manage employee pay,
-                            promotions, budgets and approvals: from salary
-                            ranges to the final sign-off, in one place.
+                            Plan salary reviews, manage merit budgets and
+                            streamline approvals in one secure platform, built
+                            for growing teams that have outgrown spreadsheets.
                         </p>
                         <div class="mt-8 flex flex-wrap gap-3">
                             <Link
                                 :href="register()"
-                                class="inline-flex items-center gap-2 rounded-xl bg-gold-sheen px-6 py-3 font-semibold text-[#142b4a] shadow-gold hover:brightness-105"
+                                class="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3 font-semibold text-navy shadow-gold hover:bg-[#c9a42f]"
                             >
                                 Start your 14-day free trial
                                 <ArrowRight class="size-4" />
@@ -298,12 +356,15 @@ const statusClass: Record<string, string> = {
                                 See how it works
                             </a>
                         </div>
+                        <p class="mt-3 text-sm text-white/75">
+                            14 days free. No credit card needed.
+                        </p>
                         <ul
-                            class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70"
+                            class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/75"
                         >
                             <li class="flex items-center gap-2">
-                                <CheckCircle2 class="size-4 text-gold" /> No
-                                credit card needed
+                                <CheckCircle2 class="size-4 text-gold" />
+                                Managers see only their own team
                             </li>
                             <li class="flex items-center gap-2">
                                 <CheckCircle2 class="size-4 text-gold" />
@@ -392,21 +453,29 @@ const statusClass: Record<string, string> = {
                             </table>
                         </div>
                         <div
-                            class="absolute -bottom-8 -left-6 hidden w-64 rounded-2xl bg-card p-4 text-foreground shadow-2xl sm:block"
+                            class="mt-3 rounded-2xl bg-card p-4 text-foreground shadow-card"
                         >
                             <p
-                                class="text-xs font-semibold text-muted-foreground"
+                                class="flex justify-between text-xs font-semibold text-muted-foreground"
                             >
-                                Scenarios vs budget
+                                <span>Scenarios vs the $60,000 budget</span>
+                                <span>Example data</span>
                             </p>
-                            <ul class="mt-2 grid gap-2">
+                            <ul class="mt-2 grid gap-3 sm:grid-cols-3">
                                 <li
                                     v-for="s in previewScenarios"
                                     :key="s.name"
                                     class="text-xs"
                                 >
-                                    <span class="flex justify-between">
-                                        <span>{{ s.name }}</span>
+                                    <span
+                                        class="flex flex-wrap justify-between gap-x-2"
+                                    >
+                                        <span
+                                            >{{ s.name }}
+                                            <b class="tabular-nums">{{
+                                                s.cost
+                                            }}</b></span
+                                        >
                                         <span
                                             class="font-semibold"
                                             :class="
@@ -434,43 +503,22 @@ const statusClass: Record<string, string> = {
                 </div>
             </section>
 
-            <!-- Value strip -->
+            <!-- Trust strip: security up front -->
             <section class="border-b border-border/70 bg-card">
                 <div
-                    class="mx-auto grid max-w-7xl gap-6 px-4 py-10 md:grid-cols-3 md:px-6"
+                    class="mx-auto grid max-w-7xl gap-5 px-4 py-8 sm:grid-cols-2 md:px-6 lg:grid-cols-4"
                 >
-                    <div class="flex gap-3">
-                        <BarChart3
-                            class="mt-0.5 size-6 shrink-0 text-primary"
-                        />
-                        <p>
-                            <strong>Know the cost before you decide.</strong>
-                            <span class="text-muted-foreground">
-                                Every scenario is priced against your
-                                budget.</span
-                            >
-                        </p>
-                    </div>
-                    <div class="flex gap-3">
-                        <Scale class="mt-0.5 size-6 shrink-0 text-primary" />
-                        <p>
-                            <strong>Fair and consistent.</strong>
-                            <span class="text-muted-foreground">
-                                The same rules for every team, with reasons
-                                where they differ.</span
-                            >
-                        </p>
-                    </div>
-                    <div class="flex gap-3">
-                        <ShieldCheck
-                            class="mt-0.5 size-6 shrink-0 text-primary"
-                        />
-                        <p>
-                            <strong>Nothing gets lost.</strong>
-                            <span class="text-muted-foreground">
-                                One place, one history, instead of spreadsheets
-                                by email.</span
-                            >
+                    <div v-for="t in trust" :key="t.title" class="flex gap-3">
+                        <span
+                            class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-navy text-gold"
+                        >
+                            <component :is="t.icon" class="size-4" />
+                        </span>
+                        <p class="text-sm">
+                            <strong class="block">{{ t.title }}</strong>
+                            <span class="text-muted-foreground">{{
+                                t.short
+                            }}</span>
                         </p>
                     </div>
                 </div>
@@ -485,7 +533,7 @@ const statusClass: Record<string, string> = {
                     <p
                         class="text-sm font-semibold tracking-wider text-primary uppercase"
                     >
-                        Features
+                        Available today
                     </p>
                     <h2
                         class="mt-2 text-3xl font-bold tracking-tight md:text-4xl"
@@ -493,24 +541,160 @@ const statusClass: Record<string, string> = {
                         Everything a pay review needs, nothing it doesn't
                     </h2>
                 </div>
-                <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+                <!-- The two features with the most practical value, with a look at the screen -->
+                <div class="mt-10 grid gap-5 lg:grid-cols-2">
+                    <article
+                        class="flex flex-col rounded-2xl border border-border/70 bg-card p-6 shadow-card"
+                    >
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="flex size-11 items-center justify-center rounded-xl bg-navy text-gold"
+                            >
+                                <Calculator class="size-5" />
+                            </span>
+                            <h3 class="text-xl font-semibold">
+                                Budget scenarios
+                            </h3>
+                        </div>
+                        <p class="mt-3 text-muted-foreground">
+                            Price a 5%, 7% or rating-based round, with
+                            promotions, against your budget before anyone sees a
+                            number. Turn the winner into the merit grid in one
+                            click.
+                        </p>
+                        <div
+                            class="mt-5 rounded-xl border border-border/70 bg-background p-4"
+                            role="img"
+                            aria-label="Example of the scenario comparison: 5% and 7% within budget, 10% with promotions over budget"
+                        >
+                            <div
+                                class="mb-3 flex justify-between text-xs text-muted-foreground"
+                            >
+                                <span class="font-semibold"
+                                    >Total cost vs budget</span
+                                >
+                                <span>Example data</span>
+                            </div>
+                            <div
+                                v-for="s in previewScenarios"
+                                :key="s.name"
+                                class="mb-2.5 grid grid-cols-[6.5rem_1fr_4rem] items-center gap-3 text-xs"
+                            >
+                                <span class="font-medium">{{ s.name }}</span>
+                                <span
+                                    class="relative h-3 rounded-full bg-muted"
+                                >
+                                    <span
+                                        class="absolute inset-y-0 left-0 rounded-full bg-brand"
+                                        :style="{ width: s.bar }"
+                                    ></span>
+                                    <span
+                                        class="absolute -inset-y-1 left-[86%] w-0.5 bg-navy dark:bg-foreground"
+                                    ></span>
+                                </span>
+                                <span
+                                    class="text-right font-semibold"
+                                    :class="
+                                        s.over ? 'text-warning' : 'text-success'
+                                    "
+                                    >{{ s.over ? 'Over' : 'Within' }}</span
+                                >
+                            </div>
+                            <p class="text-[0.7rem] text-muted-foreground">
+                                Dark line = budget
+                            </p>
+                        </div>
+                    </article>
+
+                    <article
+                        class="flex flex-col rounded-2xl border border-border/70 bg-card p-6 shadow-card"
+                    >
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="flex size-11 items-center justify-center rounded-xl bg-navy text-gold"
+                            >
+                                <ClipboardCheck class="size-5" />
+                            </span>
+                            <h3 class="text-xl font-semibold">
+                                Manager worksheets
+                            </h3>
+                        </div>
+                        <p class="mt-3 text-muted-foreground">
+                            Each manager plans only their own team: one click
+                            applies the guideline, the budget bar moves as they
+                            type, and policy breaks ask for a reason.
+                        </p>
+                        <div
+                            class="mt-5 rounded-xl border border-border/70 bg-background p-4 text-xs"
+                            role="img"
+                            aria-label="Example of a manager worksheet with three people and a team budget bar"
+                        >
+                            <div
+                                class="mb-1 flex justify-between text-muted-foreground"
+                            >
+                                <span class="font-semibold"
+                                    >Team budget: $42,600 of $60,000</span
+                                >
+                                <span>Example data</span>
+                            </div>
+                            <div class="mb-3 h-2 rounded-full bg-muted">
+                                <div
+                                    class="h-full w-[71%] rounded-full bg-brand"
+                                ></div>
+                            </div>
+                            <div
+                                v-for="r in previewRows"
+                                :key="r.name"
+                                class="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 border-t border-border/70 py-2"
+                            >
+                                <span class="font-medium">{{ r.name }}</span>
+                                <span
+                                    class="rounded-md bg-secondary px-1.5 py-0.5 font-semibold text-primary"
+                                    >{{ r.guide }}</span
+                                >
+                                <span class="w-10 text-right font-semibold">{{
+                                    r.merit
+                                }}</span>
+                                <span
+                                    class="w-20 rounded-full px-2 py-0.5 text-center font-semibold"
+                                    :class="statusClass[r.status]"
+                                    >{{ r.status }}</span
+                                >
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Everything else, short -->
+                <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <article
                         v-for="f in features"
                         :key="f.title"
-                        class="group rounded-2xl border border-border/70 bg-card p-6 shadow-card transition hover:-translate-y-1 hover:border-gold/60"
+                        class="flex gap-4 rounded-2xl border border-border/70 bg-card p-5 shadow-card"
                     >
                         <span
-                            class="flex size-11 items-center justify-center rounded-xl bg-navy text-gold shadow-sm"
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
                         >
                             <component :is="f.icon" class="size-5" />
                         </span>
-                        <h3 class="mt-4 text-lg font-semibold">
-                            {{ f.title }}
-                        </h3>
-                        <p class="mt-2 text-sm text-muted-foreground">
-                            {{ f.text }}
-                        </p>
+                        <div>
+                            <h3 class="font-semibold">{{ f.title }}</h3>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {{ f.text }}
+                            </p>
+                        </div>
                     </article>
+                </div>
+
+                <div class="mt-10 text-center">
+                    <a
+                        href="#how"
+                        class="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 font-semibold text-navy shadow-card hover:border-gold hover:bg-gold-soft dark:text-foreground"
+                    >
+                        See how it works
+                        <ArrowDown class="size-4" />
+                    </a>
                 </div>
             </section>
 
@@ -527,28 +711,57 @@ const statusClass: Record<string, string> = {
                     >
                         From spreadsheet to signed-off raises in four steps
                     </h2>
-                    <ol class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                    <ol
+                        class="relative mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4"
+                    >
+                        <!-- progress line joining the steps -->
+                        <span
+                            class="pointer-events-none absolute top-5 right-[12%] left-[12%] hidden h-0.5 bg-gradient-to-r from-gold via-gold/60 to-gold/20 lg:block"
+                            aria-hidden="true"
+                        ></span>
                         <li
                             v-for="(s, i) in steps"
                             :key="s.title"
-                            class="relative rounded-2xl border border-white/10 bg-white/5 p-6"
+                            class="relative flex flex-col items-start lg:items-center lg:text-center"
                         >
                             <span
-                                class="flex size-10 items-center justify-center rounded-full bg-gold-sheen text-lg font-bold text-[#142b4a]"
+                                class="relative z-10 flex size-10 items-center justify-center rounded-full bg-gold text-lg font-bold text-navy ring-4 ring-navy"
                                 >{{ i + 1 }}</span
                             >
-                            <h3 class="mt-4 text-lg font-semibold">
-                                {{ s.title }}
-                            </h3>
-                            <p class="mt-2 text-sm text-white/70">
-                                {{ s.text }}
-                            </p>
+                            <div
+                                class="mt-4 w-full flex-1 rounded-2xl border border-white/10 bg-white/5 p-5"
+                            >
+                                <component
+                                    :is="s.icon"
+                                    class="size-6 text-gold lg:mx-auto"
+                                />
+                                <h3 class="mt-3 text-lg font-semibold">
+                                    {{ s.title }}
+                                </h3>
+                                <p class="mt-2 text-sm text-white/75">
+                                    {{ s.text }}
+                                </p>
+                            </div>
                         </li>
                     </ol>
+                    <div
+                        class="mt-12 flex flex-wrap items-center justify-center gap-4"
+                    >
+                        <Link
+                            :href="register()"
+                            class="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3 font-semibold text-navy hover:bg-[#c9a42f]"
+                        >
+                            Start your free trial
+                            <ArrowRight class="size-4" />
+                        </Link>
+                        <span class="text-sm text-white/75"
+                            >14 days free · No credit card needed</span
+                        >
+                    </div>
                 </div>
             </section>
 
-            <!-- Roles -->
+            <!-- Who it's for -->
             <section
                 id="roles"
                 class="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 md:px-6"
@@ -557,7 +770,7 @@ const statusClass: Record<string, string> = {
                     <p
                         class="text-sm font-semibold tracking-wider text-primary uppercase"
                     >
-                        For your whole team
+                        Who it's for
                     </p>
                     <h2
                         class="mt-2 text-3xl font-bold tracking-tight md:text-4xl"
@@ -565,8 +778,10 @@ const statusClass: Record<string, string> = {
                         Everyone sees what they need, and only that
                     </h2>
                     <p class="mt-3 text-muted-foreground">
-                        Six built-in roles keep pay private: managers see their
-                        own team, leadership sees totals, HR sees everything.
+                        Built for growing companies that have outgrown
+                        spreadsheets. Six built-in roles keep pay private:
+                        managers see their own team, leadership sees totals, HR
+                        sees everything.
                     </p>
                 </div>
                 <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
@@ -584,32 +799,39 @@ const statusClass: Record<string, string> = {
                 </div>
             </section>
 
-            <!-- Security & global -->
+            <!-- Security, in plain words -->
             <section
                 id="security"
                 class="scroll-mt-20 border-y border-border/70 bg-card"
             >
-                <div class="mx-auto max-w-7xl px-4 py-20 md:px-6">
-                    <div class="max-w-2xl">
+                <div
+                    class="mx-auto grid max-w-7xl gap-10 px-4 py-20 md:px-6 lg:grid-cols-[1fr_1.4fr]"
+                >
+                    <div>
                         <p
                             class="text-sm font-semibold tracking-wider text-primary uppercase"
                         >
-                            Security &amp; global ready
+                            Security
                         </p>
                         <h2
                             class="mt-2 text-3xl font-bold tracking-tight md:text-4xl"
                         >
-                            Built for sensitive data and global teams
+                            How we keep pay data private
                         </h2>
+                        <p class="mt-3 text-muted-foreground">
+                            Salaries are the most sensitive data a company
+                            holds. Who can see them is decided by role, not by
+                            each screen, and every change is recorded.
+                        </p>
                     </div>
-                    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="grid gap-6 sm:grid-cols-2">
                         <div
                             v-for="t in trust"
                             :key="t.title"
                             class="flex gap-3"
                         >
                             <span
-                                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
+                                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy text-gold"
                             >
                                 <component :is="t.icon" class="size-5" />
                             </span>
@@ -624,42 +846,42 @@ const statusClass: Record<string, string> = {
                 </div>
             </section>
 
-            <!-- Coming soon -->
-            <section class="mx-auto max-w-7xl px-4 py-20 md:px-6">
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div class="max-w-2xl">
-                        <p
-                            class="text-sm font-semibold tracking-wider text-primary uppercase"
-                        >
-                            Coming soon
-                        </p>
-                        <h2
-                            class="mt-2 text-3xl font-bold tracking-tight md:text-4xl"
-                        >
-                            AI that explains, not just calculates
+            <!-- Roadmap: compact, clearly not available yet -->
+            <section class="mx-auto max-w-7xl px-4 py-16 md:px-6">
+                <div
+                    class="rounded-2xl border border-dashed border-border bg-card/60 p-6 md:p-8"
+                >
+                    <div
+                        class="flex flex-wrap items-baseline justify-between gap-3"
+                    >
+                        <h2 class="text-xl font-bold tracking-tight">
+                            On the roadmap
                         </h2>
-                        <p class="mt-3 text-muted-foreground">
-                            Switched on per company. No names or emails are sent
-                            to the AI, and every answer is kept for audit.
+                        <p class="text-sm text-muted-foreground">
+                            Not available yet. Everything above works today.
                         </p>
                     </div>
-                </div>
-                <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                    <article
-                        v-for="s in soon"
-                        :key="s.title"
-                        class="relative rounded-2xl border border-dashed border-gold/60 bg-gold-soft/40 p-6"
-                    >
-                        <span
-                            class="absolute top-4 right-4 rounded-full bg-gold-soft px-2 py-0.5 text-[0.7rem] font-semibold text-gold-ink"
-                            >Coming soon</span
-                        >
-                        <component :is="s.icon" class="size-6 text-gold-ink" />
-                        <h3 class="mt-3 font-semibold">{{ s.title }}</h3>
-                        <p class="mt-1.5 text-sm text-muted-foreground">
-                            {{ s.text }}
-                        </p>
-                    </article>
+                    <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <li v-for="s in soon" :key="s.title" class="flex gap-3">
+                            <component
+                                :is="s.icon"
+                                class="mt-0.5 size-5 shrink-0 text-muted-foreground"
+                            />
+                            <span class="text-sm">
+                                <span
+                                    class="flex flex-wrap items-center gap-2 font-semibold"
+                                    >{{ s.title }}
+                                    <span
+                                        class="rounded-full bg-muted px-2 py-0.5 text-[0.65rem] font-semibold text-muted-foreground uppercase"
+                                        >Planned</span
+                                    ></span
+                                >
+                                <span class="text-muted-foreground">{{
+                                    s.text
+                                }}</span>
+                            </span>
+                        </li>
+                    </ul>
                 </div>
             </section>
 
@@ -680,11 +902,14 @@ const statusClass: Record<string, string> = {
                     </p>
                     <Link
                         :href="register()"
-                        class="mt-8 inline-flex items-center gap-2 rounded-xl bg-gold-sheen px-7 py-3 font-semibold text-[#142b4a] shadow-gold hover:brightness-105"
+                        class="mt-8 inline-flex items-center gap-2 rounded-xl bg-gold px-7 py-3 font-semibold text-navy shadow-gold hover:bg-[#c9a42f]"
                     >
                         Start your 14-day free trial
                         <ArrowRight class="size-4" />
                     </Link>
+                    <p class="mt-3 text-sm text-white/75">
+                        No credit card needed.
+                    </p>
                 </div>
             </section>
         </main>

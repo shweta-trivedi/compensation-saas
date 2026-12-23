@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Compensation\BandPosition;
+use App\Domain\Compensation\CareerLadder;
 use App\Domain\Compensation\PayStructure;
 use App\Domain\Employees\EmployeeStatus;
 use App\Domain\Employees\Models\Employee;
@@ -91,6 +92,9 @@ class EmployeeController extends Controller
         $years = fn (?CarbonImmutable $from) => $from === null ? null : round($from->diffInMonths($until) / 12, 1);
         $person = fn (?Employee $e) => $e === null ? null : ['id' => $e->id, 'name' => $e->full_name];
 
+        $structure = $canSeeSalary ? $this->payStructure() : null;
+        $current = $employee->currentCompensation;
+
         return Inertia::render('employees/Show', [
             'employee' => [
                 'id' => $employee->id,
@@ -127,7 +131,13 @@ class EmployeeController extends Controller
                 'source' => $employee->source->value,
             ],
             'pay' => $canSeeSalary ? $this->currentPay($employee) : null,
-            'bandPosition' => $canSeeSalary ? $this->payStructure()->positionOf($employee)->toArray() : null,
+            'bandPosition' => $structure?->positionOf($employee)->toArray(),
+            'ladder' => $structure === null ? null : (new CareerLadder($structure))->for(
+                $employee,
+                $current->currency ?? $structure->converter()->companyCurrency(),
+                $current !== null ? (string) $current->base_salary : null,
+                showPeople: true,
+            ),
             'compensations' => $canSeeSalary
                 ? $employee->compensations()->get()->map(fn (EmployeeCompensation $c) => [
                     'id' => $c->id,

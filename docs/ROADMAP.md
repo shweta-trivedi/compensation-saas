@@ -201,15 +201,16 @@ Protected characteristics (gender, age, ethnicity, etc.) are never sent to the m
 
 ## Phase 6 — QA, Security & Performance (Weeks 20–23)
 
-| ID   | Task                                                                          | Est. h | Status |
-| ---- | ----------------------------------------------------------------------------- | ------ | ------ |
-| Q-01 | Feature/browser test coverage for all critical flows                          | 32     | ☐      |
-| Q-02 | Postgres Row-Level Security as second isolation layer                         | 10     | ☐      |
-| Q-03 | Field-level encryption for salary & sensitive fields where needed             | 8      | ☐      |
-| Q-04 | Load test (2,000-employee tenant, 50 concurrent managers); query optimisation | 16     | ☐      |
-| Q-05 | Backups, restore drill, monitoring/alerting (Sentry/Nightwatch)               | 12     | ☐      |
-| Q-06 | Data retention & deletion (GDPR), data export per tenant                      | 8      | ☐      |
-| Q-07 | External security review + fixes                                              | 32     | ☐      |
+| ID   | Task                                                                                                                                                                                                                                               | Est. h | Status     |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
+| Q-01 | Feature/browser test coverage for all critical flows                                                                                                                                                                                               | 32     | ☐          |
+| Q-02 | Postgres Row-Level Security as second isolation layer (24 company tables; app/Domain/Tenancy/RowLevelSecurity.php)                                                                                                                                 | 10     | ✅         |
+| Q-03 | Field-level encryption of salary columns (Laravel `encrypted` cast); deferred until a customer asks. Totals, sorting and filtering move from SQL to PHP; key in a secrets vault, rotation via `APP_PREVIOUS_KEYS`. See docs/DEPLOYMENT-SECURITY.md | 24–40  | ☐ Deferred |
+| Q-08 | Encryption in transit and at rest: HTTPS, `DB_SSLMODE=require`, managed Postgres with encrypted storage and backups (launch checklist: docs/DEPLOYMENT-SECURITY.md)                                                                                | 4      | ☐          |
+| Q-04 | Load test (2,000-employee tenant, 50 concurrent managers); query optimisation                                                                                                                                                                      | 16     | ☐          |
+| Q-05 | Backups, restore drill, monitoring/alerting (Sentry/Nightwatch)                                                                                                                                                                                    | 12     | ☐          |
+| Q-06 | Data retention & deletion (GDPR), data export per tenant                                                                                                                                                                                           | 8      | ☐          |
+| Q-07 | External security review + fixes                                                                                                                                                                                                                   | 32     | ☐          |
 
 ---
 

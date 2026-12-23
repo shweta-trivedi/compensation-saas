@@ -82,9 +82,9 @@
 }
 
 /*
- * Brand theme. Navy for structure and buttons, teal for data and links, gold for premium
- * highlights, orange for attention (warnings), maroon for errors and danger, green for
- * approved / within budget. Status colours always come with text or an icon.
+ * Brand theme. Navy for structure (top bar, headers, icon badges), gold for actions (buttons,
+ * the current page), teal for data (charts, figures, links), orange for attention (warnings),
+ * maroon for errors and danger, green for approved / within budget. Status colours always come with text or an icon.
  */
 :root {
     --background: #f5f7fa;
@@ -98,7 +98,7 @@
     --secondary: #e3f2f0;
     --secondary-foreground: #0b4f4a;
     --muted: #eef1f5;
-    --muted-foreground: #5a6b78;
+    --muted-foreground: #4a5a67;
     --accent: #fbf5e1;
     --accent-foreground: #142b4a;
     --destructive: #9f1d35;

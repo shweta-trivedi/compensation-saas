@@ -114,7 +114,7 @@ const isActive = (entry: TopNavEntry): boolean =>
                     class="flex shrink-0 items-center gap-2.5"
                 >
                     <span
-                        class="flex size-9 items-center justify-center rounded-xl bg-gold-sheen text-[#142b4a] shadow-gold"
+                        class="flex size-9 items-center justify-center rounded-xl bg-gold text-navy shadow-sm"
                     >
                         <AppLogoIcon class="size-5 fill-current" />
                     </span>
@@ -122,7 +122,7 @@ const isActive = (entry: TopNavEntry): boolean =>
                         <span class="block text-sm font-semibold">{{
                             auth.tenant?.name ?? page.props.name
                         }}</span>
-                        <span class="block text-[0.7rem] text-white/60">{{
+                        <span class="block text-[0.7rem] text-white/65">{{
                             page.props.name
                         }}</span>
                     </span>
@@ -140,8 +140,8 @@ const isActive = (entry: TopNavEntry): boolean =>
                             class="relative flex items-center gap-2 px-3 text-sm font-medium transition-colors"
                             :class="
                                 isActive(e)
-                                    ? 'text-white'
-                                    : 'text-white/70 hover:text-white'
+                                    ? 'font-semibold text-white'
+                                    : 'text-white/75 hover:text-white'
                             "
                             :aria-current="isActive(e) ? 'page' : undefined"
                         >
@@ -159,8 +159,8 @@ const isActive = (entry: TopNavEntry): boolean =>
                                     class="relative flex items-center gap-2 px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-gold"
                                     :class="
                                         isActive(e)
-                                            ? 'text-white'
-                                            : 'text-white/70 hover:text-white'
+                                            ? 'font-semibold text-white'
+                                            : 'text-white/75 hover:text-white'
                                     "
                                 >
                                     <component :is="e.icon" class="size-4" />
@@ -222,7 +222,7 @@ const isActive = (entry: TopNavEntry): boolean =>
                     <a
                         v-if="auth.isSuperAdmin"
                         href="/admin"
-                        class="hidden items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white md:flex"
+                        class="hidden items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-white/85 hover:bg-white/10 hover:text-white md:flex"
                     >
                         <ShieldCheck class="size-3.5" /> Super Admin
                     </a>
@@ -233,7 +233,7 @@ const isActive = (entry: TopNavEntry): boolean =>
                                 class="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-gold"
                             >
                                 <Avatar
-                                    class="size-8 overflow-hidden rounded-full ring-2 ring-gold/70"
+                                    class="size-8 overflow-hidden rounded-full ring-2 ring-gold"
                                 >
                                     <AvatarImage
                                         v-if="auth.user.avatar"
@@ -254,7 +254,7 @@ const isActive = (entry: TopNavEntry): boolean =>
                                     }}</span>
                                     <span
                                         v-if="auth.role"
-                                        class="block text-[0.7rem] text-white/60"
+                                        class="block text-[0.7rem] text-white/65"
                                         >{{ auth.role }}</span
                                     >
                                 </span>

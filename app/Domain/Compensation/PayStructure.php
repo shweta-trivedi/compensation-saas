@@ -85,6 +85,29 @@ final class PayStructure
             ?? null;
     }
 
+    /**
+     * Every grade that has a band in the country: the job family's own band where there is one,
+     * otherwise the any-family band.
+     *
+     * @return array<int, SalaryBand> grade id => band
+     */
+    public function bandsInCountry(string $country, ?int $familyId = null): array
+    {
+        $country = strtoupper($country);
+        $found = [];
+        foreach ($this->bands as $band) {
+            if (strtoupper($band->country_code) !== $country) {
+                continue;
+            }
+            $own = $familyId !== null && $band->job_family_id === $familyId;
+            if ($own || ($band->job_family_id === null && ! isset($found[$band->grade_id]))) {
+                $found[$band->grade_id] = $band;
+            }
+        }
+
+        return $found;
+    }
+
     public function converter(): CurrencyConverter
     {
         return $this->converter;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Compensation;
 
+use App\Domain\Compensation\CareerLadder;
 use App\Domain\Compensation\Cycles\BudgetReport;
 use App\Domain\Compensation\Cycles\CycleStatus;
 use App\Domain\Compensation\Cycles\MeritGrid;
@@ -13,12 +14,14 @@ use App\Domain\Compensation\Cycles\WorksheetSpreadsheet;
 use App\Domain\Compensation\Models\CycleEvent;
 use App\Domain\Compensation\Models\CycleParticipant;
 use App\Domain\Compensation\Models\ReviewCycle;
+use App\Domain\Compensation\PayStructure;
 use App\Domain\Employees\Models\Employee;
 use App\Domain\Organization\Models\Grade;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -111,6 +114,7 @@ class WorksheetController extends Controller
             'grades' => Grade::query()->orderBy('rank')->get(['id', 'code']),
             'flagLabels' => Recommender::flagLabels(),
             'history' => Inertia::optional(fn () => $this->history($request, $access)),
+            'ladder' => Inertia::optional(fn () => $this->ladder($request, $access)),
         ]);
     }
 
@@ -323,6 +327,32 @@ class WorksheetController extends Controller
                 'user' => $e->user?->name,
                 'at' => $e->created_at->toIso8601String(),
             ])->all());
+    }
+
+    /**
+     * The career ladder for one row, for the promotion panel. People who may not see salaries
+     * get grade medians only (see CareerLadder).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function ladder(Request $request, WorksheetAccess $access): ?array
+    {
+        $participant = CycleParticipant::query()->where('review_cycle_id', $access->cycle->id)
+            ->with('employee.location')->find((int) $request->query('ladder'));
+        if ($participant === null || ! $access->canView($participant)) {
+            return null;
+        }
+
+        $cycle = $access->cycle;
+        $structure = PayStructure::forCompany($cycle->currency, CarbonImmutable::parse($cycle->effective_date));
+        $ladder = (new CareerLadder($structure))->for(
+            $participant->employee,
+            $participant->currency ?? $cycle->currency,
+            $participant->base_salary,
+            showPeople: $this->user($request)->can('salaries.view'),
+        );
+
+        return ['participant_id' => $participant->id, 'grade_id' => $participant->grade_id] + $ladder;
     }
 
     private function user(Request $request): User

@@ -2,10 +2,12 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { formatDate, formatMoney } from '@/lib/format';
 import { computed } from 'vue';
+import CareerLadder from '@/components/compensation/CareerLadder.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { positionClass } from '@/lib/bands';
 import type { BandPosition } from '@/lib/bands';
+import type { Ladder } from '@/lib/ladder';
 import { index, show } from '@/routes/employees';
 import { show as showImport } from '@/routes/imports';
 
@@ -55,6 +57,7 @@ const props = defineProps<{
         total_fixed: string;
     } | null;
     bandPosition: BandPosition | null;
+    ladder: Ladder | null;
     compensations:
         | {
               id: number;
@@ -395,6 +398,24 @@ const customFields = computed(() => Object.entries(e.value.custom_fields));
                 </div>
             </template>
         </div>
+
+        <section
+            v-if="ladder"
+            class="rounded-2xl border border-border/70 bg-card p-5 shadow-card"
+        >
+            <div class="mb-4">
+                <h2 class="font-semibold text-navy dark:text-foreground">
+                    Career ladder
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    Each grade's salary range<template v-if="ladder.country">
+                        in {{ ladder.country }}</template
+                    >, where {{ employee.name }} sits, and the others in each
+                    grade. Point at a dot or bar for the amount.
+                </p>
+            </div>
+            <CareerLadder :ladder="ladder" :name="employee.name" />
+        </section>
 
         <div v-if="compensations" class="overflow-x-auto rounded-lg border">
             <p class="border-b px-4 py-2 text-sm font-medium">Pay history</p>
